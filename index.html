@@ -1,0 +1,1593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ways of Knowing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
+<style>
+/*
+VOICE: calm, slightly formal; a game shell with quiet content.
+IDEA: a character-creation screen: controls left, step roster centre, live profile card right.
+PICTURE: reading covers laid out like a shelf, week by week.
+COLOUR and TYPE: slate #494D5F, purple #8458B3, lavender #D0BDF4, sky #A0D2EB, ice #E5EAF5; Inter 400/500/600.
+LAYOUT: top bar / zones / bottom bar on laptops; stacked on phones.
+*/
+:root{--slate:#2A2622;--ink:#1E1E1E;--ice:#FBF3EA;
+  --glass:rgba(255,255,255,.42);--line:rgba(30,30,30,.14);--line2:rgba(30,30,30,.28);--mute:rgba(30,30,30,.62);--r:12px;color-scheme:light;
+  --w-rgb:255,255,255;--d-rgb:30,30,30;--font:Inter,system-ui,-apple-system,Segoe UI,sans-serif;--tice:#fff;--on-cv3:#1E1E1E;
+  /* palette "peach" (default) */
+  --purple:#B47243;--lav:#B9773F;--sky:#5E8C86;--tan:#D39A68;--title:#D39A68;--on-tan:#fff;--btn-top:#C9895A;
+  --acc-rgb:180,114,67;--tan-rgb:211,154,104;--sage-rgb:94,140,134;
+  --surface:#FBF3EA;--cv2:#B9CEC9;--cv3:#FDE3CC;--tlav:#F3D3B6;
+  --bg:radial-gradient(70% 60% at 0% 0%,#FDC89C 0%,rgba(253,200,156,0) 70%),radial-gradient(70% 60% at 100% 0%,#FDC89C 0%,rgba(253,200,156,0) 70%),radial-gradient(80% 50% at 50% 110%,#EFD9C5 0%,rgba(239,217,197,0) 70%),#D8E2DD}
+/* palette "pink": #A8A7A7 grey, #CC527A rose, #E8175D pink, #474747 graphite, #363636 charcoal · font Poppins */
+:root[data-palette=pink]{color-scheme:dark;
+  --font:Poppins,system-ui,-apple-system,Segoe UI,sans-serif;
+  --ink:#F2F1F1;--slate:#F2F1F1;--mute:rgba(242,241,241,.62);--line:rgba(242,241,241,.12);--line2:rgba(242,241,241,.24);
+  --glass:rgba(54,54,54,.6);--w-rgb:71,71,71;--d-rgb:242,241,241;
+  --purple:#CC527A;--lav:#D9789A;--sky:#A8A7A7;--tan:#A8A7A7;--title:#F2F1F1;--on-tan:#1E1E1E;--btn-top:#D3638A;
+  --acc-rgb:204,82,122;--tan-rgb:168,167,167;--sage-rgb:168,167,167;
+  --surface:#363636;--cv2:#474747;--cv3:#CC527A;--on-cv3:#fff;--tlav:#5A5959;--tice:#474747;
+  --bg:radial-gradient(45% 32% at 88% 26%,rgba(204,82,122,.20) 0%,rgba(204,82,122,0) 70%),linear-gradient(180deg,#5F5E5E 0%,#474747 32%,#363636 64%,#2B2B2B 100%)}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{font:15px/1.55 var(--font);color:var(--ink);overflow:hidden;
+  background:var(--bg) fixed}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--sky)}
+:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+.ic{display:inline-block;vertical-align:middle;flex:none}
+#app{position:relative;z-index:1;height:100vh;height:100dvh;display:grid;grid-template-rows:64px minmax(0,1fr) 78px}
+
+/* top bar */
+.top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:24px;padding:0 24px}
+.brand{display:flex;align-items:baseline;gap:6px;white-space:nowrap;user-select:none}
+.brand .b1{font-size:26px;font-weight:600;letter-spacing:-.02em;color:var(--lav)}
+.brand .b2{font-size:15px;font-weight:600;color:var(--sky)}
+.names{display:flex;align-items:center;justify-content:center;gap:14px}
+.names .nl{font-weight:500;color:var(--mute)}
+.names input{width:clamp(110px,14vw,190px);background:transparent;border:0;border-bottom:1.5px solid var(--ice);padding:4px 6px;text-align:center;font-weight:500;font-size:16px;border-radius:0}
+.names input:read-only{border-bottom-color:var(--line2);color:var(--mute)}
+.names input::placeholder{color:rgba(var(--d-rgb),0.27)}
+.stepinfo{display:flex;align-items:center;gap:14px;white-space:nowrap}
+.savestate{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:6px}
+.savestate i{width:7px;height:7px;border-radius:50%;background:var(--sky);display:inline-block}
+.savestate.busy i{background:var(--lav);animation:pulse 1s infinite}
+.stepc{font-weight:600;font-size:18px;color:var(--lav)}
+.stepc small{font-size:13px;color:var(--mute);font-weight:500;margin-left:4px}
+
+/* zones */
+.main{display:grid;grid-template-columns:minmax(300px,36%) 104px minmax(0,1fr);gap:16px;padding:6px 20px 0;min-height:0}
+.main.wide{grid-template-columns:104px minmax(0,1fr)}
+.main.wide #panel{display:none}
+.main.title{grid-template-columns:minmax(0,1fr)}
+.main.title #panel,.main.title #steps{display:none}
+.glass{background:var(--glass);border:1px solid var(--line);border-radius:14px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+#panel{overflow:auto;padding:18px 20px 22px;scrollbar-width:thin;scrollbar-color:var(--slate) transparent}
+#steps{overflow-y:auto;display:flex;flex-direction:column;align-items:center;gap:10px;padding:2px 2px 14px;scrollbar-width:none}
+#steps::-webkit-scrollbar{display:none}
+#stage{position:relative;border-radius:14px;overflow:auto;border:1px solid var(--line);scrollbar-width:thin;scrollbar-color:var(--slate) transparent;
+  background:radial-gradient(120% 70% at 50% 100%,rgba(var(--sage-rgb),0.12),transparent 60%),linear-gradient(180deg,rgba(var(--w-rgb),0.13),rgba(var(--w-rgb),0.29))}
+
+/* step tiles */
+.tile{width:96px;background:none;border:0;padding:0;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--ink)}
+.tile .sq{position:relative;width:66px;height:66px;border-radius:12px;display:grid;place-items:center;background:rgba(var(--d-rgb),0.05);border:1.5px solid var(--line2);transition:transform .2s,border-color .2s}
+.tile .lb{font-size:13px;font-weight:500;line-height:1.2;text-align:center}
+.tile .badge{position:absolute;right:-6px;top:-6px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center}
+.tile.done .sq{background:rgba(var(--sage-rgb),0.16);border-color:var(--sky)}
+.tile.done .badge{background:var(--sky);color:var(--slate)}
+.tile.current .sq{background:var(--purple);border-color:var(--lav);box-shadow:0 0 0 4px rgba(var(--tan-rgb),0.22)}
+.tile.current .lb{color:var(--lav);font-weight:600}
+.tile.open:hover .sq,.tile.done:hover .sq{transform:translateY(-3px);border-color:var(--lav)}
+.tile.lockd{cursor:default;opacity:.45}
+.tile.lockd .badge{background:var(--slate);border:1px solid var(--line2)}
+
+/* panel controls */
+.ptitle{font-size:22px;font-weight:600;line-height:1.15;margin:0 0 10px;letter-spacing:-.01em}
+.consent{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.45;padding:10px 12px;border-radius:10px;background:rgba(var(--sage-rgb),0.10);border:1px solid rgba(var(--sage-rgb),0.30);margin-bottom:14px}
+.consent .ic{color:var(--sky);margin-top:1px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:12px;background:rgba(var(--w-rgb),0.60);margin-bottom:12px}
+.tab{position:relative;border:0;background:none;padding:9px 6px;border-radius:9px;font-weight:500;font-size:14px;color:var(--mute);display:flex;align-items:center;justify-content:center;gap:8px;transition:background .2s,color .2s}
+.tab .num{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:600;border:1.5px solid currentColor}
+.tab.ok .num{background:var(--sky);border-color:var(--sky);color:var(--slate)}
+.tab:hover{color:var(--ink)}
+.tab.on{background:var(--purple);color:var(--ink)}
+.tab .dot{position:absolute;top:6px;right:8px;width:8px;height:8px;border-radius:50%;background:var(--lav)}
+.row{padding:11px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row.inline{display:grid;grid-template-columns:36% minmax(0,1fr);gap:12px;align-items:center}
+.row.inline.top{align-items:start}
+.row.inline.top .lbl{padding-top:10px}
+.lbl{font-weight:600;font-size:14.5px;display:block}
+.row.stack .lbl{margin-bottom:8px}
+.req{color:var(--lav);margin-left:3px}
+.help{margin:6px 0 0;font-size:13px;color:var(--mute);line-height:1.4}
+.err{margin:6px 0 0;font-size:13px;color:var(--lav);font-weight:500;display:flex;gap:6px;align-items:flex-start}
+.err::before{content:"!";flex:none;width:17px;height:17px;border-radius:50%;background:var(--purple);color:var(--ink);font-size:11px;font-weight:600;display:grid;place-items:center;margin-top:1px}
+.err[hidden]{display:none}
+.has-err .inp,.has-err .seg,.has-err .chips{border-radius:10px;box-shadow:0 0 0 2px rgba(var(--tan-rgb),0.60)}
+.inp{width:100%;height:42px;padding:0 12px;border-radius:10px;border:1px solid var(--line2);background:rgba(var(--w-rgb),0.65);font-size:16px;transition:border-color .2s,box-shadow .2s}
+.inp:hover{border-color:rgba(var(--tan-rgb),0.55)}
+.inp:focus{outline:none;border-color:var(--lav);box-shadow:0 0 0 3px rgba(var(--acc-rgb),0.28)}
+.inp::placeholder{color:rgba(var(--d-rgb),0.25)}
+.inp.sm{height:36px;font-size:15px}
+select.inp{appearance:none;-webkit-appearance:none;padding-right:34px;background-image:linear-gradient(45deg,transparent 50%,var(--ice) 50%),linear-gradient(135deg,var(--ice) 50%,transparent 50%);background-position:calc(100% - 18px) 18px,calc(100% - 13px) 18px;background-size:5px 5px;background-repeat:no-repeat}
+select.inp option,select.inp optgroup{background:var(--surface);color:var(--ink)}
+.code2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.code2 .inp{letter-spacing:.35em;text-align:center;font-weight:600}
+.code2 .inp::placeholder{letter-spacing:0;font-weight:400}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.segb{border:1px solid var(--line2);background:rgba(var(--w-rgb),0.55);border-radius:999px;padding:7px 13px;font-size:14px;font-weight:500;min-height:38px;transition:all .18s}
+.segb:hover{border-color:var(--lav)}
+.segb.on{background:var(--purple);border-color:var(--lav)}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{border:1px solid rgba(var(--tan-rgb),0.40);background:transparent;border-radius:999px;padding:6px 12px;font-size:14px;font-weight:500;min-height:36px;transition:all .18s}
+.chip:hover{border-color:var(--lav);background:rgba(var(--tan-rgb),0.12)}
+.chip.on{background:var(--lav);color:var(--slate);border-color:var(--lav)}
+.chip .x{margin-left:6px;opacity:.7}
+.addother{display:inline-flex;gap:6px;align-items:center}
+.addother .inp{width:140px}
+.addbtn{width:36px;height:36px;border-radius:50%;border:1px solid var(--lav);background:rgba(var(--acc-rgb),0.28);font-size:18px;line-height:1}
+.addbtn:hover{background:var(--purple)}
+.combo{position:relative}
+.combo .chips{margin-bottom:8px}
+.startnote{max-width:860px;margin:22px 0 4px;padding:20px 22px;border-radius:16px;border:1px solid rgba(var(--tan-rgb),0.35)}.startnote h3{margin:0 0 8px;font-size:18px}.startnote p{margin:0 0 8px;line-height:1.55}.startnote p:last-child{margin:0}
+.courses .cfilter{max-width:340px;margin-bottom:12px}.courses .cgroup{margin-bottom:14px}.courses .cg{display:block;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;opacity:.65;margin:0 0 7px}.courses .chip{font-size:13px;min-height:32px;padding:5px 11px}.chip[hidden]{display:none}
+.combo .chips:empty{display:none}
+.combo-list{position:absolute;z-index:20;left:0;right:0;top:calc(100% + 4px);max-height:240px;overflow:auto;border-radius:10px;background:var(--surface);border:1px solid var(--line2);box-shadow:0 14px 30px rgba(120,75,35,0.23);padding:4px}
+.combo-list[hidden]{display:none}
+.opt{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 10px;border-radius:7px;font-size:15px}
+.opt:hover,.opt.hl{background:var(--purple)}
+.opt.none{color:var(--mute);cursor:default}
+.reqnote{font-size:13px;color:var(--mute);margin:14px 0 0}
+
+/* profile card (step 1 stage) */
+.pcard-wrap{min-height:100%;display:grid;place-items:center;padding:28px}
+.pcard{width:min(460px,100%);padding:24px;border-radius:16px;background:rgba(var(--w-rgb),0.75);border:1px solid var(--line2);box-shadow:0 24px 50px rgba(120,75,35,0.18)}
+.pcard .ini{width:64px;height:64px;border-radius:16px;display:grid;place-items:center;background:var(--purple);border:2px solid var(--lav);font-size:24px;font-weight:600;margin-bottom:14px}
+.pcard h3{margin:0;font-size:26px;font-weight:600;letter-spacing:-.01em;line-height:1.15}
+.pcard .em{color:var(--mute);font-size:14px;margin:2px 0 16px;overflow-wrap:anywhere}
+.pcard h4{margin:14px 0 8px;font-size:13px;font-weight:600;color:var(--sky);display:flex;justify-content:space-between}
+.pcard h4 span{color:var(--mute);font-weight:500}
+.ptags{display:flex;flex-wrap:wrap;gap:6px;min-height:28px}
+.ptags .empty{font-size:13px;color:var(--mute)}
+.tag{font-size:13px;font-weight:500;padding:3px 10px;border-radius:999px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.t-lav{background:var(--lav);color:var(--slate)}
+.t-sky{background:var(--sky);color:var(--slate)}
+.t-pur{background:var(--purple);color:var(--ink)}
+.t-ice{background:var(--ice);color:var(--slate)}
+
+/* centred policy cards */
+.focus{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:clamp(24px,5vw,56px) 20px}
+.fcard{width:min(640px,100%);padding:clamp(22px,3vw,34px);border-radius:16px;background:rgba(var(--w-rgb),0.65);border:1px solid var(--line2)}
+.fcard h2{margin:0 0 14px;font-size:clamp(28px,3vw,38px);line-height:1.08;font-weight:600;letter-spacing:-.02em}
+.fcard p{margin:0 0 12px;font-size:16px}
+.fcard ul{margin:0 0 16px;padding-left:20px;font-size:16px}
+.fcard li{margin-bottom:8px}
+.fcard .big{font-size:18px}
+.fcard .big b{color:var(--lav)}
+.why{margin:6px 0 18px;padding:14px 16px;border-radius:12px;background:rgba(var(--sage-rgb),0.08);border:1px solid rgba(var(--sage-rgb),0.25)}
+.why h3{margin:0 0 8px;font-size:14px;font-weight:600;color:var(--sky)}
+.why p{font-size:14.5px;margin:0 0 8px}
+.why p:last-child{margin:0}
+.bigbtn{width:100%;min-height:52px;border-radius:12px;border:1px solid var(--lav);background:var(--purple);font-weight:600;font-size:16px;display:flex;align-items:center;justify-content:center;gap:10px;transition:transform .18s,box-shadow .18s;box-shadow:0 8px 22px rgba(120,75,35,0.18)}
+.bigbtn:hover{transform:translateY(-2px)}
+.agreed{display:flex;gap:10px;align-items:center;padding:13px 14px;border-radius:12px;background:rgba(var(--sage-rgb),0.14);border:1px solid var(--sky);font-weight:500}
+.agreed .ic{color:var(--sky)}
+.checkrow{display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:12px;border:1px solid var(--line2);background:rgba(var(--w-rgb),0.55);cursor:pointer;transition:border-color .2s}
+.checkrow:hover{border-color:var(--lav)}
+.checkrow input{appearance:none;-webkit-appearance:none;flex:none;width:22px;height:22px;border-radius:6px;border:1.5px solid var(--lav);background:transparent;display:grid;place-items:center;margin:1px 0 0;cursor:pointer}
+.checkrow input:checked{background:var(--purple)}
+.checkrow input:checked::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.checkrow span{font-weight:500}
+
+/* bottom bar */
+.bottom{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;padding:0 24px}
+.bl{display:flex;gap:10px}
+.btn{min-height:46px;padding:0 18px;border-radius:10px;border:1px solid var(--line2);background:rgba(var(--w-rgb),0.49);font-weight:500;display:inline-flex;align-items:center;gap:8px;transition:all .18s}
+.btn:hover{border-color:var(--lav)}
+.btn.sq{width:46px;padding:0;justify-content:center}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.navmsg{font-size:14px;color:var(--lav);font-weight:500;text-align:center;min-height:20px}
+.next{justify-self:end;min-width:210px;min-height:52px;padding:0 28px;border-radius:12px;border:1px solid var(--lav);font-size:17px;font-weight:600;background:linear-gradient(180deg,var(--btn-top),var(--purple));display:inline-flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 10px 26px rgba(120,75,35,0.20);transition:transform .18s}
+.next:hover{transform:translateY(-2px)}
+.next.dim{background:rgba(var(--acc-rgb),0.32);box-shadow:none}
+.app-title .bottom{visibility:hidden}
+
+/* welcome */
+.hero{min-height:100%;display:flex;flex-direction:column;justify-content:center;padding:clamp(28px,6vw,80px)}
+.hero h1{font-size:clamp(46px,7vw,92px);line-height:1;letter-spacing:-.03em;margin:0 0 12px;font-weight:600}
+.hero .sub{font-size:clamp(20px,2.3vw,28px);color:var(--lav);font-weight:500;margin:0 0 22px}
+.hero .lead{font-size:18px;max-width:48ch;margin:0 0 12px}
+.hero .priv{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mute);margin:0 0 26px}
+.hero .priv .ic{color:var(--sky)}
+.herobtns{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.herobtns .next{justify-self:auto}
+.linkbtn{background:none;border:0;color:var(--sky);font-weight:500;text-decoration:underline;text-underline-offset:3px;padding:10px 4px}
+.resume{margin-top:18px;max-width:460px;padding:16px;border-radius:12px}
+.resume[hidden]{display:none}
+.resume .rrow{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:8px;margin:10px 0}
+.resume p{margin:0;font-size:14px}
+.path{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:44px;font-size:14px;color:var(--mute)}
+.path span{padding:6px 12px;border-radius:999px;border:1px solid var(--line2);white-space:nowrap}
+.path i{font-style:normal;opacity:.6}
+
+/* reading shelves */
+.shelfpage{padding:24px clamp(16px,2.6vw,32px) 32px}
+.shead{margin-bottom:20px;max-width:860px}
+.shead h2{margin:0 0 8px;font-size:clamp(28px,3vw,38px);line-height:1.06;font-weight:600;letter-spacing:-.02em}
+.shead p{margin:0;font-size:16px}
+.note{margin-top:12px;display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:rgba(var(--sage-rgb),0.10);border:1px solid rgba(var(--sage-rgb),0.30);font-size:14.5px}
+.note .ic{color:var(--sky);margin-top:2px}
+.weeks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:16px}
+.wsec{padding:14px 16px 16px;border-radius:14px;background:var(--glass);border:1px solid var(--line)}
+.wsec header{display:flex;gap:10px;align-items:baseline;margin-bottom:12px}
+.wn{font-size:13px;font-weight:600;color:var(--sky);white-space:nowrap}
+.wsec h3{margin:0;font-size:17px;font-weight:600;line-height:1.25}
+.rgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.rcard{display:flex;flex-direction:column;gap:8px}
+.cover{aspect-ratio:3/4;border-radius:8px;overflow:hidden;position:relative;display:flex;flex-direction:column;justify-content:space-between;padding:12px;box-shadow:0 10px 22px rgba(120,75,35,0.16);transition:transform .2s}
+.rcard:hover .cover{transform:translateY(-3px)}
+.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cover .ct{font-size:15px;font-weight:600;line-height:1.2;overflow-wrap:anywhere}
+.cover .ca{font-size:12.5px;font-weight:500;opacity:.85}
+.cover::after{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:rgba(0,0,0,.12)}
+.cv0{background:var(--purple);color:var(--ink)}.cv1{background:var(--lav);color:var(--slate)}.cv2{background:var(--sky);color:var(--slate)}.cv3{background:var(--ice);color:var(--slate)}
+.cover.tba{background:transparent;border:1.5px dashed var(--line2);box-shadow:none;color:var(--mute);justify-content:center;align-items:center;text-align:center;font-size:13px}
+.cover.tba::after,.cover.nor::after{display:none}
+.cover.nor{background:rgba(var(--d-rgb),0.03);border:1px solid var(--line);box-shadow:none;color:var(--mute);justify-content:center;align-items:center;text-align:center;font-size:13px}
+.rmeta .rc{font-size:12.5px;font-weight:600;color:var(--lav)}
+.rmeta h4{margin:2px 0 0;font-size:14.5px;font-weight:600;line-height:1.3}
+.rmeta p{margin:2px 0 0;font-size:13.5px;color:var(--mute);line-height:1.35}
+.rmeta a{font-size:13px;font-weight:600;text-decoration:none}
+.break{margin-top:16px;padding:18px;border-radius:14px;background:rgba(var(--acc-rgb),0.20);border:1px solid var(--lav)}
+.break .wn{color:var(--lav)}
+.break h3{margin:2px 0 6px;font-size:20px;font-weight:600}
+.break p{margin:0 0 8px}
+.break .fmt{display:inline-flex;gap:6px;align-items:center;font-size:14px;font-weight:600;padding:4px 12px;border-radius:999px;background:var(--ice);color:var(--slate)}
+.yay{margin-top:16px;padding:20px;border-radius:14px;background:var(--glass);border:1px solid var(--line2);display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:start}
+.yay .medal{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--sky);color:var(--slate)}
+.yay h3{margin:0 0 6px;font-size:20px;font-weight:600}
+.yay p{margin:0 0 8px}
+.yay .checkrow{margin-top:12px}
+.locks{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.locks span{font-size:13px;padding:4px 10px;border-radius:8px;border:1px dashed var(--line2);color:var(--mute);display:inline-flex;gap:5px;align-items:center}
+
+/* empire choice */
+.empires{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:14px}
+.emp{text-align:left;padding:20px;border-radius:16px;border:1.5px solid var(--line2);background:var(--glass);display:flex;flex-direction:column;gap:8px;min-height:170px;transition:all .2s}
+.emp:hover{transform:translateY(-3px);border-color:var(--lav)}
+.emp.on{background:var(--purple);border-color:var(--lav);box-shadow:0 0 0 4px rgba(var(--tan-rgb),0.22)}
+.emp b{font-size:21px;font-weight:600;line-height:1.15}
+.emp span{font-size:14px;color:var(--mute)}
+.emp.on span{color:var(--ink)}
+.emp .pick{margin-top:auto;font-size:13px;font-weight:600;color:var(--lav)}
+.emp.on .pick{color:var(--ink)}
+.focuschip{display:inline-flex;gap:8px;align-items:center;margin-top:12px;padding:6px 6px 6px 14px;border-radius:999px;background:var(--purple);border:1px solid var(--lav);font-weight:600}
+.focuschip button{border:0;border-radius:999px;background:rgba(var(--d-rgb),0.11);padding:4px 12px;font-size:13px;font-weight:500}
+
+/* AI question */
+.ask{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:clamp(24px,5vw,64px) 20px}
+.ask .pre{color:var(--lav);font-weight:500;font-size:17px;margin:0 0 14px;max-width:60ch}
+.ask .q{font-size:clamp(36px,5.6vw,72px);line-height:1.02;letter-spacing:-.03em;margin:0 0 34px;max-width:16ch;font-weight:600;text-wrap:balance}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,280px));gap:16px;justify-content:center;width:100%}
+.choice{min-height:84px;border-radius:16px;border:1.5px solid var(--line2);background:var(--glass);font-size:19px;font-weight:600;padding:16px;transition:all .2s}
+.choice:hover{transform:translateY(-3px);border-color:var(--lav)}
+.choice.on{background:var(--purple);border-color:var(--lav);box-shadow:0 0 0 4px rgba(var(--tan-rgb),0.22)}
+.choice[disabled]{pointer-events:none}
+.choice[disabled]:not(.on){opacity:.4}
+.result{margin-top:24px;width:min(600px,100%);text-align:left;padding:18px 20px;border-radius:14px;animation:rise .35s ease both}
+.result h3{margin:0 0 6px;font-size:18px}
+.result p{margin:0 0 14px}
+.result .bigbtn{width:auto;padding:0 28px;display:inline-flex}
+.ask .small{margin-top:16px;font-size:13.5px;color:var(--mute)}
+
+/* hidden cost placeholder */
+.hcpage{position:absolute;inset:0;padding:10px}
+.hcpage .board{position:relative;width:100%;height:100%}
+.hcpage .clip{position:absolute;display:block;transform:rotate(var(--r));box-shadow:0 4px 12px rgba(0,0,0,.25);background:#fff;line-height:0}
+.hcpage .clip:hover,.hcpage .clip:focus-visible{z-index:99!important;outline:3px solid #d62020}
+.hcpage .clip img{display:block;width:100%;height:auto}
+@media (max-width:700px){.hcpage{position:static;padding:0}.hcpage .board{height:auto}.hcpage .clip{position:static;transform:none;margin:0 0 12px}}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* final summary */
+.sumlist{display:grid;gap:10px}
+.srow{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;padding:12px 14px;border-radius:12px;background:var(--glass);border:1px solid var(--line)}
+.srow b{font-size:13px;color:var(--sky);font-weight:600}
+.srow div{font-size:14.5px}
+.srow.hl{background:rgba(var(--acc-rgb),0.20);border-color:var(--lav)}
+.srow.hl b{color:var(--lav)}
+
+
+/* profile: full-screen form, small profile chip in the corner */
+.pform{padding:24px clamp(18px,2.6vw,34px) 28px}
+.phead{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:6px}
+.phead .ptitle{font-size:clamp(26px,2.8vw,36px);margin:0}
+.mini{display:flex;align-items:center;gap:10px;padding:6px 12px 6px 6px;border-radius:12px;background:rgba(var(--w-rgb),0.65);border:1px solid var(--line2);max-width:100%}
+.mini .ini{width:34px;height:34px;flex:none;border-radius:9px;display:grid;place-items:center;background:var(--purple);border:1.5px solid var(--lav);font-weight:600;font-size:13px}
+.mn{display:flex;flex-direction:column;line-height:1.2;min-width:0;max-width:200px}
+.mn b{font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mn small{font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pills{display:flex;gap:4px}
+.pill{font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid var(--line2);color:var(--mute);display:inline-flex;gap:3px;align-items:center;white-space:nowrap}
+.pill.ok{background:var(--sky);border-color:var(--sky);color:var(--slate);font-weight:600}
+.pform .consent{max-width:760px}
+.pform .tabs{max-width:460px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:36px}
+.fields .row.stack{grid-column:1/-1}
+@media (max-width:1100px){.fields{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:860px){.pform{padding:16px}.pills{display:none}}
+.ackbar{margin-top:18px;max-width:640px}
+.acards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;max-width:980px}
+.acard{padding:18px 20px;border-radius:14px;background:var(--glass);border:1px solid var(--line)}
+.acard h3{margin:2px 0 6px;font-size:20px;font-weight:600}
+.acard p{margin:0 0 12px}
+.acard .fmt{display:inline-flex;gap:6px;align-items:center;font-size:14px;font-weight:600;padding:5px 12px;border-radius:999px;background:var(--ice);color:var(--slate)}
+.shead .wn{display:block;margin-bottom:4px}
+.fcard .wn{display:block;margin-bottom:6px}
+.signup{margin-top:18px;padding:16px;border-radius:12px;border:1px solid var(--line2);background:rgba(var(--w-rgb),.5)}.signup p{margin:0 0 12px}.signup .bigbtn{width:auto;display:inline-flex;padding:0 24px}
+.finalbtns{margin-top:14px}.finalbtns .bigbtn{width:auto;padding:0 24px;display:inline-flex}
+@media (max-width:1100px){.profwrap{grid-template-columns:minmax(0,720px)}.mini{position:static}}
+@media (max-width:860px){.profwrap{padding:0}}
+
+
+/* media covers, notes, pdf block */
+.cover .kbadge{position:absolute;left:8px;bottom:8px;display:inline-flex;gap:4px;align-items:center;font-size:12px;font-weight:600;padding:3px 8px;border-radius:999px;background:rgba(0,0,0,.65);color:#fff}
+.cover.media{justify-content:flex-start;gap:10px}
+.cover.media .mic{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.18);border:1.5px solid currentColor}
+.cover.media .ca{margin-top:auto;text-transform:none}
+.rmeta .allnote{color:var(--lav);font-weight:500}
+.wtopics{margin:-6px 0 12px;font-size:13.5px;color:var(--mute)}
+.pdfblock{margin-top:22px;max-width:860px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:start;padding:20px;border-radius:14px;background:var(--glass);border:1px solid var(--line2)}
+.pdfblock .pdfic{width:56px;height:56px;border-radius:12px;display:grid;place-items:center;background:var(--purple);color:#fff}
+.pdfblock h3{margin:0 0 6px;font-size:19px;font-weight:600}
+.pdfblock p{margin:0 0 14px}
+.pdfblock .bigbtn{width:auto;display:inline-flex;padding:0 24px}
+.acard p{white-space:normal}
+@media (max-width:520px){.pdfblock{grid-template-columns:1fr}}
+
+/* modal + toast */
+.modal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(60,40,25,.3);backdrop-filter:blur(3px)}
+.modal[hidden]{display:none}
+.mbox{width:min(400px,92vw);padding:22px;border-radius:14px;background:var(--surface);border:1px solid var(--line2)}
+.mbox h3{margin:0 0 6px;font-size:19px}
+.mbox p{margin:0 0 18px;color:var(--mute)}
+.mbox .acts{display:flex;justify-content:flex-end;gap:10px}
+.toasts{position:fixed;left:20px;bottom:92px;z-index:60;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{padding:10px 14px;border-radius:10px;background:var(--surface);border:1px solid var(--lav);font-size:14px;font-weight:500;box-shadow:0 10px 24px rgba(120,75,35,0.23);animation:rise .3s ease;max-width:340px}
+
+/* admin */
+#adminView{position:relative;z-index:1;height:100vh;overflow:auto;padding:24px clamp(14px,3vw,36px)}
+#adminView[hidden]{display:none}
+.adm-head{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.adm-head h1{margin:0;font-size:28px;font-weight:600}
+.adm-head p{margin:2px 0 0;color:var(--mute)}
+.adm-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.adm-tools .inp{width:220px}
+.gate{max-width:380px;margin:12vh auto 0;padding:24px;border-radius:14px}
+.gate h2{margin:0 0 6px}
+.gate p{margin:0 0 14px;color:var(--mute)}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{text-align:left;font-size:13px;color:var(--sky);font-weight:600;padding:10px;border-bottom:1px solid var(--line2);white-space:nowrap;cursor:pointer}
+.tbl td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl tr:hover td{background:rgba(var(--acc-rgb),0.10)}
+.tbl td.num{text-align:right}
+.admnote{margin:12px 0;padding:10px 14px;border-radius:10px;background:rgba(var(--sage-rgb),0.12);border:1px solid rgba(var(--sage-rgb),0.35);font-size:14px}
+.empty-adm{padding:40px;text-align:center;color:var(--mute)}
+
+.enter{animation:enter .4s cubic-bezier(.2,.7,.2,1) both}
+@keyframes enter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes pulse{50%{opacity:.3}}
+
+@media (max-width:1100px){.main{grid-template-columns:minmax(290px,42%) 96px minmax(0,1fr)}.tile{width:88px}}
+@media (max-width:860px){
+  body{overflow:auto}
+  #app{height:auto;min-height:100vh;grid-template-rows:auto auto auto}
+  .top{grid-template-columns:1fr auto;gap:10px 14px;padding:12px 14px}
+  .names{grid-column:1/-1;order:3;justify-content:flex-start}
+  .names input{width:auto;flex:1}
+  .main,.main.wide,.main.title{display:flex;flex-direction:column;gap:12px;padding:4px 12px 12px}
+  #stage{order:1;overflow:visible}
+  #steps{order:2;flex-direction:row;overflow-x:auto;padding:4px 2px 8px;align-items:flex-start}
+  .main.wide #steps{order:0}
+  .main:not(.wide):not(.title) #steps{order:0}
+  .main:not(.wide):not(.title) #panel{order:1}
+  .main:not(.wide):not(.title) #stage{order:2}
+  .tile{width:78px;flex:none}.tile .sq{width:54px;height:54px}
+  #panel{order:3;overflow:visible}
+  .pcard-wrap{padding:14px}
+  .bottom{position:sticky;bottom:0;z-index:30;background:rgba(250,240,230,.95);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:10px 12px;grid-template-columns:auto minmax(0,1fr) auto;gap:8px}
+  .navmsg{font-size:13px}
+  .next{min-width:0;padding:0 18px;font-size:16px}
+  .btn .bt{display:none}.btn{padding:0 12px}
+  .choices{grid-template-columns:1fr}
+  .row.inline{grid-template-columns:1fr;gap:8px}
+  .row.inline.top .lbl{padding-top:0}
+  .rgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .srow{grid-template-columns:1fr;gap:2px}
+  .toasts{bottom:86px;left:12px;right:12px}
+  #adminView{height:auto}
+}
+@media (max-width:520px){.brand .b1{font-size:22px}.yay{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* palette: peach / sage (on-accent text) */
+:root[data-palette=pink] .next,:root[data-palette=pink] .bigbtn,:root[data-palette=pink] .tile.current .sq{border-color:#D9789A}
+:root[data-palette=pink] .segb.on,:root[data-palette=pink] .tab.on,:root[data-palette=pink] .choice.on,:root[data-palette=pink] .emp.on,:root[data-palette=pink] .chip.on,:root[data-palette=pink] .focuschip{background:#E9E8E8;border-color:#E9E8E8;color:#2A2A2A;box-shadow:none}
+:root[data-palette=pink] .emp.on b,:root[data-palette=pink] .emp.on span,:root[data-palette=pink] .emp.on .pick{color:#2A2A2A}
+:root[data-palette=pink] .tab.on .num{border-color:#2A2A2A}
+:root[data-palette=pink] .focuschip button{background:rgba(0,0,0,.1);color:#2A2A2A}
+:root[data-palette=pink] .cv0{background:#5E5D5D;color:#F2F1F1}
+:root[data-palette=pink] .tile.done .badge{color:#2A2A2A}
+:root[data-palette=pink] .hero .sub{color:#D9789A}
+:root[data-palette=pink] .stepc{color:var(--ink)}
+:root[data-palette=pink] .acard .fmt,:root[data-palette=pink] .break .fmt{background:#E9E8E8;color:#2A2A2A}
+:root[data-palette=pink] .tab.ok .num{color:#2A2A2A}
+:root[data-palette=pink] .rmeta .rc,:root[data-palette=pink] .emp .pick,:root[data-palette=pink] .rmeta a,:root[data-palette=pink] .linkbtn{color:#C4C3C3}
+:root[data-palette=pink] .fcard .big b,:root[data-palette=pink] .req{color:#D9789A}
+.tile.lockd .badge{background:var(--surface);border:1px solid var(--line2);color:var(--mute)}
+.brand .b1{color:var(--title)}.brand .b2{color:var(--sky)}
+.hero h1{color:var(--title)}
+.hero .sub{color:var(--sky)}
+.next,.bigbtn,.segb.on,.tab.on,.choice.on,.emp.on,.tile.current .sq,.t-pur,.cv0,.err::before,.focuschip,.mini .ini{color:#fff}
+.emp.on span,.emp.on .pick,.emp.on b{color:#fff}
+.tab.on .num{border-color:#fff}
+a.bigbtn{text-decoration:none}
+.tile.done .badge,.pill.ok,.t-sky,.yay .medal{color:#fff}
+.cv1{background:var(--tan);color:var(--on-tan)}.cv2{background:var(--cv2);color:var(--ink)}.cv3{background:var(--cv3);color:var(--on-cv3)}
+.t-lav{background:var(--tlav);color:var(--ink)}.t-ice{background:var(--tice);color:var(--ink)}
+.chip.on{background:var(--tan);border-color:var(--tan);color:var(--on-tan)}
+.stepc{color:var(--purple)}
+.glass,.fcard,.wsec,.acard,.srow,.emp,.choice,.result,.yay{box-shadow:0 1px 0 rgba(var(--w-rgb),.6) inset}
+.toast{background:var(--surface);color:var(--ink)}
+.mbox{background:var(--surface)}
+.combo-list{background:var(--surface)}
+.opt:hover,.opt.hl{background:var(--purple);color:#fff}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <div class="brand" aria-label="Ways of Knowing"><span class="b1">WAYS OF</span><span class="b2">KNOWING</span></div>
+    <div class="names" id="names">
+      <span class="nl">Name:</span>
+      <input id="tbFirst" data-path="firstName" placeholder="First name" aria-label="First name" autocomplete="given-name">
+      <input id="tbLast" data-path="lastName" placeholder="Last name" aria-label="Last name" autocomplete="family-name">
+    </div>
+    <div class="stepinfo"><span class="savestate" id="saveState"></span><span class="stepc" id="stepc">Welcome</span></div>
+  </header>
+  <main class="main" id="main">
+    <section id="panel" class="glass" aria-label="Controls"></section>
+    <nav id="steps" aria-label="Steps of the journey"></nav>
+    <section id="stage" aria-live="polite"></section>
+  </main>
+  <footer class="bottom">
+    <div class="bl">
+      <button class="btn" id="backBtn" type="button"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg><span class="bt">Back</span></button>
+      <button class="btn sq" id="resetBtn" type="button" aria-label="Reset this step" title="Reset this step"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5"/></svg></button>
+    </div>
+    <div class="navmsg" id="navMsg" role="status"></div>
+    <button class="next" id="nextBtn" type="button"><span id="nextLabel">Next</span><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+  </footer>
+</div>
+
+<div id="adminView" hidden></div>
+
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="mbox"><h3 id="mTitle">Reset this step?</h3><p id="mText">Your answers on this step will be cleared.</p>
+    <div class="acts"><button class="btn" type="button" data-act="modal-cancel">Cancel</button><button class="next" style="min-width:0;min-height:46px" type="button" data-act="modal-ok">Reset</button></div></div>
+</div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script>
+{
+/* =====================================================================
+   CONFIGURATION: edit these
+   ===================================================================== */
+const SHEET_ENDPOINT = "PASTE_URL_HERE";   // Google Apps Script URL (works only when hosted outside claude.ai)
+const ADMIN_PASSWORD = "Heatheristhebest";   // opens the #admin screen
+const PROFESSOR = "Professor Heather Jaber";
+const PALETTE = "pink";                    // "pink" (grey / pink, Poppins) or "peach" (peach / sage, Inter)
+const SIGNUP_SHEET_URL = "";                // paste the Google Sheet link for Week 15 presentation sign-up
+const FALL_BREAK_OPEN = true;              // false = Fall break, Weeks 9–14 and Week 15 stay locked (switch on at Fall break)
+const TOTAL_SESSIONS = 28;                 // 14 teaching weeks × 2 classes (Mondays and Wednesdays)
+const MIN_SESSIONS = 14;
+const A1_DUE = "Saturday, October 17, 2026, 11:59 PM";
+const COURSE = {
+  number:"INTERDIS 203-0", title:"Ways of Knowing", term:"Fall 2026",
+  sections:["Sec 72: Mondays & Wednesdays, 1:30 PM – 3:10 PM","Sec 73: Mondays & Wednesdays, 3:20 PM – 5:00 PM"],
+  location:"Classroom #1-244", instructor:"Heather Jaber", office:"Office #2-249",
+  hours:"Sundays, 2:00 – 4:00 PM", email:"heather.jaber@northwestern.edu"};
+
+/* Fall 2026 calendar (NU-Q): classes Aug 23 – Dec 3, Fall break Oct 9–17. This course meets Mondays and Wednesdays. */
+const CLASS_DATES = ["Monday, August 24","Wednesday, August 26","Monday, August 31","Wednesday, September 2","Monday, September 7","Wednesday, September 9",
+  "Monday, September 14","Wednesday, September 16","Monday, September 21","Wednesday, September 23","Monday, September 28","Wednesday, September 30",
+  "Monday, October 5","Wednesday, October 7","Monday, October 19","Wednesday, October 21","Monday, October 26","Wednesday, October 28",
+  "Monday, November 2","Wednesday, November 4","Monday, November 9","Wednesday, November 11","Monday, November 16","Wednesday, November 18",
+  "Monday, November 23","Wednesday, November 25","Monday, November 30","Wednesday, December 2"];
+const WEEK_DATES = {1:"Aug 23–27",2:"Aug 30 – Sep 3",3:"Sep 6–10",4:"Sep 13–17",5:"Sep 20–24",6:"Sep 27 – Oct 1",7:"Oct 4–8",8:"Oct 9–17",
+  9:"Oct 18–22",10:"Oct 25–29",11:"Nov 1–5",12:"Nov 8–12",13:"Nov 15–19",14:"Nov 22–26",15:"Nov 29 – Dec 3"};
+const shortDate = no => { const d=CLASS_DATES[no-1]||""; const [wd,md]=d.split(", "); return wd?wd.slice(0,3)+", "+md.replace(/^(\w{3})\w*/,"$1"):"" };
+
+/* kind: read (default) · watch · listen · film · article.  cover: image file in covers/.  all: shared by every path. */
+const FOUNDATION = [
+  {week:1, theme:"How is knowledge made?", classes:[
+    {topic:"Organizing the first half of your syllabus + getting to know everyone", readings:[]},
+    {topic:"Epistemology and how ideas of the East are produced by the West", readings:[
+      {author:"Usama Nisar", title:"Epistemology: How Do We Know What We Know?", detail:"Medium article", url:"https://medium.com/@usamanisar/epistemology-how-do-we-know-what-we-know-5fe1511cc13f", cover:"covers/nisar.jpg"},
+      {author:"Edward Said", title:"Orientalism", detail:"Introduction only", cover:"covers/said.jpg"}]}]},
+  {week:2, theme:"How is knowledge made?", classes:[
+    {topic:"Education, class and freedom", readings:[
+      {author:"bell hooks", title:"Teaching to Transgress", detail:"Chapter 12: Confronting Class in the Classroom", cover:"covers/hooks.jpg"},
+      {author:"Paulo Freire", title:"Pedagogy of the Oppressed", detail:"Chapter 2: The \"Banking\" Concept of Education", cover:"covers/freire.jpg"}]},
+    {topic:"AI as empire", readings:[
+      {author:"Karen Hao", title:"Empire of AI", detail:"Prologue; Ch. 4, pp. 88–116; Ch. 12, pp. 272–300", cover:"covers/hao.jpg"}]}]},
+  {week:3, theme:"What is colonialism?", classes:[
+    {topic:"What is colonialism?", readings:[
+      {author:"Aimé Césaire", title:"Discourse on Colonialism", detail:"pp. 31–94", cover:"covers/cesaire.jpg"}]},
+    {topic:"Post-colonialism + neo-colonialism", readings:[
+      {author:"Ania Loomba", title:"Defining the Terms: Colonialism, Imperialism, Neo-Colonialism, Postcolonialism", detail:"In Colonialism/Postcolonialism, pp. 7–22", cover:"covers/loomba.jpg"}]}]},
+  {week:4, theme:"British Empire", classes:[
+    {readings:[{author:"Ashis Nandy", title:"The Intimate Enemy: Loss and Recovery of Self Under Colonialism", detail:"Read all", cover:"covers/nandy.jpg"}]},
+    {readings:[{author:"Noora Lori", title:"Offshore Citizens: Permanent Temporary Status in the Gulf", detail:"Chapters 2 and 3", cover:"covers/lori.jpg"}]}]},
+  {week:5, theme:"French colonization", classes:[
+    {readings:[{author:"Frantz Fanon", title:"Black Skin, White Masks", detail:"Chapter 1", cover:"covers/fanon.jpg"}]},
+    {readings:[{kind:"watch", author:"Zachary Wright", title:"Islam and Trans-Atlantic Black Liberation", detail:"Short lecture (YouTube)", url:"https://www.youtube.com/watch?v=uV8tGRVhmZA", cover:"covers/wright-islam.jpg"}]}]},
+  {week:6, theme:"Russian Empire + USSR", classes:[
+    {readings:[
+      {author:"Erica Marat & Aizada Arystanbek", title:"Decolonial Disruptions in Central Asia: Discussion, Practices, and Networks", detail:"Introduction only: \"Central Asia's Decolonial Turn\"", cover:"covers/marat.jpg"},
+      {author:"Sarah Cameron", title:"The Hungry Steppe: Famine, Violence, and the Making of Soviet Kazakhstan", detail:"Ch. 4, pp. 97–121; Ch. 6, pp. 143–168", cover:"covers/cameron.jpg"}]},
+    {readings:[{author:"Brian Glyn Williams", title:"The Crimean Tatars: From Soviet Genocide to Putin's Conquest", detail:"Prologue (the 2014 annexation); Ch. 7, \"Return\"", cover:"covers/williams.jpg"}]}]},
+  {week:7, theme:"Japanese colonization of East Asia", classes:[
+    {readings:[{author:"Seiji Shirane", title:"Imperial Gateway: Colonial Taiwan and Japan's Expansion in South China and Southeast Asia", detail:"Introduction and Chapter 1", cover:"covers/shirane.jpg"}]},
+    {readings:[{author:"Min Jin Lee", title:"Pachinko", detail:"The whole book", cover:"covers/pachinko.jpg"}]}]},
+];
+
+const EMPIRES = [
+  {id:"britain", name:"British Empire",        where:"South Asia, the Gulf, East Africa"},
+  {id:"russia",  name:"Russian Empire / USSR", where:"Central Asia, the Caucasus, Crimea"},
+  {id:"france",  name:"France",                where:"Algeria and North Africa"},
+  {id:"japan",   name:"Japan",                 where:"Korea, Taiwan, the Ainu lands"}];
+
+/* Weeks 9–14: the same themes for everyone; readings follow the chosen colonizer (one list of 12 classes per path) */
+const THEMES = [
+  {week:9,  theme:"Land dispossession + settler mindset", topics:["Ways of taking away the land of the locals","Colonizers settling in the land and homes of the locals"]},
+  {week:10, theme:"Feminist and gender perspective", topics:["The intersection of colonialism and feminism","Beauty standards, modern feminism and native voices in feminist discourse"]},
+  {week:11, theme:"Censorship of media and history", topics:["Historical censorship: how history was reshaped and rewritten","Modern-world examples and their implications"]},
+  {week:12, theme:"Language; cultural and religious assimilation + race, ethnicity, othering", topics:["Native languages, imposed beliefs and lost cultural roots","Locals wanting to be like the colonizer"]},
+  {week:13, theme:"Psychological impacts of colonialism", topics:["Separating the body from the mind","How does decolonizing the mind happen?"]},
+  {week:14, theme:"Education and knowledge production", topics:["Which university degree is more valuable?","Knowledge production in neo- and post-colonial times"]}];
+const LIONESS = {author:"Ahed Tamimi & Dena Takruri", title:"They Called Me a Lioness: A Palestinian Girl's Fight for Freedom", detail:"Mandatory for all students", cover:"covers/lioness.jpg", all:true};
+const PATHS = {
+  russia:[
+    [LIONESS, {author:"Togzhan Kassenova", title:"Atomic Steppe: How Kazakhstan Gave Up the Bomb", detail:"Ch. 1, \"The Steppe,\" pp. 12–28; Ch. 3, \"The Human Toll,\" pp. 54–72", cover:"covers/kassenova.jpg"}],
+    [{author:"J. Otto Pohl", title:"Stalin's Genocide against the \"Repressed Peoples\"", detail:"Journal of Genocide Research, pp. 267–293", url:"https://www.researchgate.net/publication/232952178_Stalin's_genocide_against_the_Repressed_Peoples", cover:"covers/pohl.jpg"}],
+    [{author:"Madina Tlostanova", title:"Gender Epistemologies and Eurasian Borderlands", detail:"Ch. 3, \"Race/Body/Gender and Coloniality in the Russian/Soviet Empire and Its Colonies\"", cover:"covers/tlostanova-gender.jpg"}],
+    [{author:"Human Rights Watch", title:"\"You Dress According to Their Rules\": Enforcement of an Islamic Dress Code for Women in Chechnya", detail:"Summary and Section 2", url:"https://www.hrw.org/report/2011/03/10/you-dress-according-their-rules/enforcement-islamic-dress-code-women-chechnya", cover:"covers/hrw.jpg"}],
+    [{author:"Harsha Ram", title:"Imagining Eurasia: The Poetics and Ideology of Olzhas Suleimenov's AZ i IA", detail:"Slavic Review 60(2), pp. 289–311", cover:"covers/ram.jpg"}],
+    [{kind:"watch", author:"Mukhtar Shakhanov", title:"Speech on the December 1986 events (Zheltoqsan)", detail:"USSR Supreme Soviet, 1989 (YouTube)", url:"https://www.youtube.com/watch?v=csY4zU2Vx8k", cover:"covers/shakhanov.jpg"}],
+    [{author:"Chingiz Aitmatov", title:"The Day Lasts More Than a Hundred Years", detail:"1980 · the whole book", cover:"covers/aitmatov.jpg"}],
+    [{author:"Kasia Ploskonka", title:"Mankurtism, Monuments and Marketing: Identity and Power in Post-Soviet Contemporary Art of Central Asia", detail:"pp. 47–53", cover:"covers/ploskonka.jpg"}],
+    [{author:"Botakoz Kassymbekova", title:"Humans as Territory: Forced Resettlement and the Making of Soviet Tajikistan, 1920–38", detail:"pp. 349–370", url:"https://www.tandfonline.com/doi/abs/10.1080/02634937.2011.607916", cover:"covers/kassymbekova.jpg"}],
+    [{author:"Madina Tlostanova", title:"Postsocialist ≠ Postcolonial? On Post-Soviet Imaginary and Global Coloniality", detail:"pp. 130–142", cover:"covers/tlostanova-post.jpg"}],
+    [{author:"William Fierman", title:"Language and Education in Post-Soviet Kazakhstan: Kazakh-Medium Instruction in Urban Schools", detail:"pp. 98–116", cover:"covers/fierman.jpg"}],
+    [{author:"Lowell Tillett", title:"The Great Friendship: Soviet Historians on the Non-Russian Nationalities", detail:"Introduction (pp. 3–17); \"Early Soviet Views on the Friendship of Peoples\" (pp. 18–34)", cover:"covers/tillett.jpg"}]],
+  britain:[
+    [LIONESS],
+    [{kind:"watch", author:"Bea Wangondu & Andrew H. Brown", title:"Kikuyu Land", detail:"Documentary (2025)", url:"https://www.journeyman.tv/film/9128/kikuyu-land"}],
+    [{author:"Oyèrónkẹ́ Oyěwùmí", title:"The Invention of Women: Making an African Sense of Western Gender Discourses", detail:"1997 · Chapters 1 and 4", cover:"covers/oyewumi.jpg"}],
+    [{author:"Rokeya Sakhawat Hossain", title:"Sultana's Dream", detail:"1905 · read all", cover:"covers/sultana.jpg"}],
+    [{author:"Sultan bin Muhammad Al-Qasimi", title:"The Myth of Arab Piracy in the Gulf", detail:"1986 · Chapters 2 and 3", url:"https://books.google.com.qa/books?id=d1YAEAAAQBAJ", cover:"covers/alqasimi.jpg"}],
+    [{kind:"article", author:"Sinema Focus", title:"Stories We Can't Tell: The Cost of Censorship in Kenya's Film Industry", detail:"Article", url:"https://www.sinemafocus.com/stories-we-cant-tell-the-cost-of-censorship-in-kenyas-film-industry/"}],
+    [{author:"Tariq Rahman", title:"Language and Politics in Pakistan", detail:"1996 · Chapters 3, 4 and 13", cover:"covers/rahman.jpg"}],
+    [{kind:"watch", author:"Two short videos", title:"Why Is Pakistan Sidelining English?", detail:"YouTube", url:"https://www.youtube.com/watch?v=vrxymsbrYp4", url2:"https://www.youtube.com/watch?v=cPKVEj28yYs"}],
+    [{author:"Frantz Fanon", title:"Black Skin, White Masks", detail:"Chapter 5", cover:"covers/fanon.jpg"}],
+    [{author:"Tayeb Salih", title:"Season of Migration to the North", detail:"Novel", cover:"covers/salih.jpg"}],
+    [{author:"Sabelo J. Ndlovu-Gatsheni", title:"Epistemic Freedom in Africa: Deprovincialization and Decolonization", detail:"2018 · Introduction only", cover:"covers/ndlovu.jpg"}],
+    [{kind:"watch", author:"Video", title:"Hostile Locals: The Need to Decolonise Education in Kenya", detail:"YouTube", url:"https://www.youtube.com/watch?v=2TQJjDoFemA"}]],
+  japan:[
+    [LIONESS],
+    [{kind:"watch", author:"Video lecture", title:"Ainu Indigenous Modernity in Settler Japan", detail:"YouTube", url:"https://www.youtube.com/watch?v=Iir7y5dV_Vs", cover:"covers/ainu-lecture.jpg"},
+     {kind:"watch", author:"Video", title:"How the Japanese Empire Eliminated the Native Indigenous People of the Country", detail:"YouTube", url:"https://www.youtube.com/watch?v=eRemTLAQIlA", cover:"covers/japatonic.jpg"}],
+    [{author:"ann-elise lewallen", title:"Ainu Women and Indigenous Modernity in Settler Colonial Japan", detail:"The Asia-Pacific Journal: Japan Focus", cover:"covers/lewallen.jpg"}],
+    [{author:"Lydia Y. Cho et al.", title:"Sexual Objectification, Sexualization, and Appearance-Related Themes in Anime: A Content Analysis", detail:"Sex Roles (2025)", cover:"covers/cho.jpg"},
+     {kind:"watch", author:"Video", title:"Life of a 'Comfort Woman'", detail:"YouTube", url:"https://youtu.be/qsT97ax_Xb0", cover:"covers/comfort.jpg"}],
+    [{author:"Hai Suk Kim & Dong Bae Lee", title:"Japanese Surveillance in Colonial Korea: Analysis of Japanese Language Textbooks for Korean Students During the Colonial Era", detail:"Cogent Education (2023)", cover:"covers/kim-lee.jpg"}],
+    [{author:"Kathleen Woods Masalski", title:"Examining the Japanese History Textbook Controversies", detail:"Japan Digest (2001)", cover:"covers/masalski.jpg"}],
+    [{kind:"watch", author:"Video", title:"What Really Happened During Japan's Occupation of Korea?", detail:"YouTube", url:"https://www.youtube.com/watch?v=SxLBR3slY3U", cover:"covers/korea.jpg"}],
+    [{author:"Christina Yi", title:"Colonizing Language: Cultural Production and Language Politics in Modern Japan and Korea", detail:"Introduction and Chapter 1", cover:"covers/yi.jpg"}],
+    [{kind:"film", author:"Film", title:"Spirits' Homecoming (Gwihyang)", detail:"2016", cover:"covers/spirits.jpg"}],
+    [{kind:"listen", author:"Korea Deconstructed (podcast)", title:"Shamanism, Post-Colonialism, and the Korean Left", detail:"Apple Podcasts", url:"https://podcasts.apple.com/au/podcast/shamanism-post-colonialism-and-the-korean-left/id1587269128?i=1000696789601", cover:"covers/korean-shamanism.jpg"}],
+    [{author:"Hai Suk Kim & Solomon Arulraj David", title:"The Construction of Different Educational Ideologies for Korean Students During the Japanese Colonial Era", detail:"Cogent Education (2021)", cover:"covers/kim-david.jpg"}],
+    [{kind:"listen", author:"Podcast", title:"Good Wife, Wise Mother: Educating Han Taiwanese Girls Under Japanese Rule", detail:"Apple Podcasts", url:"https://podcasts.apple.com/mo/podcast/fang-yu-hu-good-wife-wise-mother-educating-han-taiwanese/id426133640?i=1000735531556", cover:"covers/good-wife.jpg"}]],
+  france:[
+    [LIONESS],
+    [{kind:"watch", author:"Assia Djebar", title:"La Nouba des femmes du Mont Chenoua", detail:"Film (YouTube)", url:"https://www.youtube.com/watch?v=eUc6yW1ORgk"}],
+    [{kind:"listen", author:"The Maghrib Podcast", title:"Amazigh Sisterhood in Poetry and Songs During the Algerian War", detail:"Podcast", url:"https://www.themaghribpodcast.com/2023/06/amazigh-sisterhood-in-poetry-and-songs_22.html"}],
+    [{author:"Fatima Zahra Bessedik", title:"Historicizing Colonial Memory by Algerian Women: Unveiling a Woman's Testimony in Colonial Algeria", detail:"IMAGO (2024), pp. 39–47", cover:"covers/bessedik.jpg"}],
+    [{author:"Ruha Benjamin", title:"Race After Technology", detail:"Chapters 2 and 3", cover:"covers/benjamin.jpg"}],
+    [{author:"Arthur Asseraf", title:"Foreign News in Colonial Algeria, 1881–1940", detail:"pp. 49–86", cover:"covers/asseraf.jpg"}],
+    [{author:"Malika Sahel", title:"Language Situation in Colonial Algeria: Between the French Educational Aggressiveness and the Algerian Resistance", detail:"Kadhaya Tarikhia (2025)", cover:"covers/sahel.jpg"}],
+    [{kind:"listen", author:"The Sociological Review: Uncommon Sense", title:"Fanon, with Julian Go", detail:"Season 5, episode 4 (podcast)", url:"https://www.thesociologicalreview.org/podcasts/uncommon-sense/fanon-with-julian-go/"}],
+    [{kind:"listen", author:"Ralph Bunche Institute", title:"Algeria and France: Grievances and the Effects of Decolonialism", detail:"Podcast", url:"https://ralphbuncheinstitute.org/algeria-and-france-grievances-and-the-effects-of-decolonialism/"}],
+    [{author:"Albert Memmi", title:"The Colonizer and the Colonized", detail:"Read the whole book", cover:"covers/memmi.jpg"}],
+    [{author:"Rabah Aissaoui", title:"Schools, Control and Resistance in Colonial Algeria: Discourses on Muslims' Education from the Late Nineteenth to the Early Twentieth Century", detail:"The Journal of North African Studies", cover:"covers/aissaoui.jpg"}],
+    [{kind:"watch", author:"Video lecture", title:"Decolonizing Knowledge Construction about (Linguistic) Africa", detail:"YouTube", url:"https://www.youtube.com/watch?v=BAkRpXAk-ZE"}]]
+};
+/* number the classes: Weeks 1–7 → Classes 1–14; Weeks 9–14 → Classes 15–26; Week 15 → Classes 27–28 */
+{ let n=0; FOUNDATION.forEach(w=>w.classes.forEach(c=>{c.no=++n})); }
+const PERSONAL = THEMES.map((t,i)=>({week:t.week, theme:t.theme, classes:[0,1].map(j=>({no:15+i*2+j, topic:t.topics[j], readings:Object.fromEntries(Object.entries(PATHS).map(([k,v])=>[k,v[i*2+j]||[]]))}))}));
+const WEEK15 = {week:15, theme:"Presenting your findings", days:[
+  {id:"first",  no:27, label:"Class 27", text:"First half of the class presents"},
+  {id:"second", no:28, label:"Class 28", text:"Second half of the class presents"}]};
+
+const FINAL_FORMATS = [
+  {id:"paper",      label:"Research paper"},
+  {id:"multimodal", label:"Multimodal project"},
+  {id:"oral",       label:"Oral presentation"}];
+
+const A1_PROMPT = "Choose the region of interest that you would like to study in Weeks 9–15. You may choose one of the following colonizers and the regions of the world they colonized: the British Empire, the Russian Empire, France, or Japan. In an essay of 450–500 words, explain your choice of region and colonizer, citing at least two readings from Weeks 1–7. If you meet the word count and cite at least two relevant sources, this assessment will be marked Completed; otherwise, it will be marked Not Completed.";
+const A2_PROMPT = "Choose one of three formats to present the findings of your independent study in Weeks 9–14: a research paper, a multimodal project (such as a website, podcast or video), or an oral presentation. You will present your findings in class in a 10–15-minute presentation. Whichever format you choose, you must cite at least six sources from Weeks 9–14. A research paper must be at least 2,000 words. An oral presentation must last 10–15 minutes and cite at least six sources from Weeks 9–14 as you present your findings. If you meet the word count, complete your multimodal project, or properly present your findings in class, this assessment will be marked Completed; otherwise, it will be marked Not Completed.";
+
+const STEPS = [
+  {n:1,label:"Profile",icon:"profile"},{n:2,label:"Attendance",icon:"calendar"},{n:3,label:"Hidden cost",icon:"bolt"},
+  {n:4,label:"AI choice",icon:"chip"},{n:5,label:"No-tech",icon:"notech"},{n:6,label:"Assessments",icon:"clip"},
+  {n:7,label:"Weeks 1–7",icon:"book"},{n:8,label:"Fall break",icon:"globe"},{n:9,label:"Weeks 9–14",icon:"map"},
+  {n:10,label:"Week 15",icon:"star"}];
+const TOTAL_STEPS = STEPS.length;
+
+
+const COUNTRIES = "Afghanistan|Albania|Algeria|Andorra|Angola|Antigua and Barbuda|Argentina|Armenia|Australia|Austria|Azerbaijan|Bahamas|Bahrain|Bangladesh|Barbados|Belarus|Belgium|Belize|Benin|Bhutan|Bolivia|Bosnia and Herzegovina|Botswana|Brazil|Brunei|Bulgaria|Burkina Faso|Burundi|Cabo Verde|Cambodia|Cameroon|Canada|Central African Republic|Chad|Chile|China|Colombia|Comoros|Congo|Costa Rica|Côte d'Ivoire|Croatia|Cuba|Cyprus|Czechia|Democratic Republic of the Congo|Denmark|Djibouti|Dominica|Dominican Republic|Ecuador|Egypt|El Salvador|Equatorial Guinea|Eritrea|Estonia|Eswatini|Ethiopia|Fiji|Finland|France|Gabon|Gambia|Georgia|Germany|Ghana|Greece|Grenada|Guatemala|Guinea|Guinea-Bissau|Guyana|Haiti|Honduras|Hong Kong|Hungary|Iceland|India|Indonesia|Iran|Iraq|Ireland|Israel|Italy|Jamaica|Japan|Jordan|Kazakhstan|Kenya|Kiribati|Kosovo|Kuwait|Kyrgyzstan|Laos|Latvia|Lebanon|Lesotho|Liberia|Libya|Liechtenstein|Lithuania|Luxembourg|Madagascar|Malawi|Malaysia|Maldives|Mali|Malta|Marshall Islands|Mauritania|Mauritius|Mexico|Micronesia|Moldova|Monaco|Mongolia|Montenegro|Morocco|Mozambique|Myanmar|Namibia|Nauru|Nepal|Netherlands|New Zealand|Nicaragua|Niger|Nigeria|North Korea|North Macedonia|Norway|Oman|Pakistan|Palau|Palestine|Panama|Papua New Guinea|Paraguay|Peru|Philippines|Poland|Portugal|Qatar|Romania|Russia|Rwanda|Saint Kitts and Nevis|Saint Lucia|Saint Vincent and the Grenadines|Samoa|San Marino|São Tomé and Príncipe|Saudi Arabia|Senegal|Serbia|Seychelles|Sierra Leone|Singapore|Slovakia|Slovenia|Solomon Islands|Somalia|South Africa|South Korea|South Sudan|Spain|Sri Lanka|Sudan|Suriname|Sweden|Switzerland|Syria|Taiwan|Tajikistan|Tanzania|Thailand|Timor-Leste|Togo|Tonga|Trinidad and Tobago|Tunisia|Turkey|Turkmenistan|Tuvalu|Uganda|Ukraine|United Arab Emirates|United Kingdom|United States|Uruguay|Uzbekistan|Vanuatu|Vatican City|Venezuela|Vietnam|Yemen|Zambia|Zimbabwe|Prefer not to say".split("|");
+const LANGS = ["Arabic","English","French","Russian","Kazakh","Urdu","Hindi","Bengali","Malayalam","Tagalog","Persian","Turkish","Swahili","Spanish"];
+/* NU-Q majors and minors (qatar.northwestern.edu, curriculum page). Strategic Communication is a minor, not a major here. */
+const MAJORS = ["Communication","Journalism"];
+const MINORS = ["Africana Studies","AI and Media","Film and Design","Media and Politics","Middle East Studies","Strategic Communication","None","Undecided"];
+/* NU-Q courses from the Fall 2025 and Spring 2026 timetables that connect to this course (liberal arts, colonialism, power, identity, the Global South). */
+const RELATED_COURSES = [
+  ["Fall 2025",["ANTHRO 242 · Intro to Middle East Anthropology","ENGLISH 242 · Modern Middle Eastern Literature","ENGLISH 317 · Graphic Novel of Africa and the Middle East","ENGLISH 379 · Memoir",
+    "HISTORY 242 · History of the Modern Middle East","INTERDIS 202 · Intro to Infrastructure Studies","INTERDIS 207 · Intro to Global Studies","INTERDIS 242 · Intro to Science and Technology Studies",
+    "INTERDIS 301 · Doha Seminar: Borders","INTERDIS 304 · Exploring Environmental Justice","INTERDIS 305 · Geopolitics and the Global South","JOUR 390 · Conflict Reporting Literacy",
+    "MIT 222 · Horror Cinema","MIT 230 · Understanding Media Contexts","MIT 325 · Gender in Film","MIT 351 · National Cinema: Palestine","MIT 352 · Alternative Media in the Middle East",
+    "MIT 388 · Internet and Society","MIT 398 · The Digital Middle East","MIT 398 · Sports Globalization in Africa","PHIL 387 · Postcolonial Political Theory",
+    "POLI_SCI 242 · Debates in Comparative Politics","POLI_SCI 387 · Politics of the Arab Uprisings","RELIGION 242 · Islamic Intellectual History","SOCIOL 242 · Intro to Sociology","SOCIOL 387 · Sociology of Development"]],
+  ["Spring 2026",["ANTHRO 242 · Intro to Media Anthropology","ANTHRO 242 · Politics, Law and Culture","ENGLISH 242 · Introduction to Poetry","ENGLISH 379 · Literature of Migration: Displacement",
+    "HISTORY 242 · Understanding Historical Sources","HISTORY 387 · Slavery in the Islamic World","INTERDIS 202 · Intro to Performance Studies","INTERDIS 307 · Politicizing the Passions",
+    "INTERDIS 308 · Gulf Futures","INTERDIS 311 · Datafication and Society","INTERDIS 379 · Science and Technology Studies: Asia in Focus","JOUR 328 · Global Journalism",
+    "JOUR 390 · Gender and the Media","JOUR 390 / RELIGION 387 · Media and Religion","MIT 100 · Media and Society","MIT 298 · Intercultural and International Communication","MIT 298 · Revolutionary Cinema",
+    "MIT 398 · African Youth Media","MIT 398 · AI and Cyberpolitics","MIT 398 · Geopolitics of Islamophobia","MIT 398 · Media and Race","MIT 398 · Sports Globalization in Africa",
+    "PHIL 242 · Introduction to Philosophy","POLI_SCI 242 · Gulf Society and Politics","POLI_SCI 242 · Palestine and the Arab-Israeli Conflict","POLI_SCI 242 · Politics and Pop Culture in MENA",
+    "POLI_SCI 387 · Contemporary Arab Thought","SOCIOL 242 · Understanding Social Problems"]]];
+const minorsOf = a => Array.isArray(a.minor)?a.minor:(a.minor?[a.minor]:[]);
+
+const FIELDS = {
+  demo:[
+    {id:"firstName",path:"firstName",label:"First name",type:"text",req:true,ac:"given-name",inline:true},
+    {id:"lastName",path:"lastName",label:"Last name",type:"text",req:true,ac:"family-name",inline:true},
+    {id:"email",path:"email",label:"NU-Q email",type:"email",req:true,ph:"name@u.northwestern.edu",inline:true},
+    {id:"personalCode",path:"personalCode",label:"Personal code",type:"code",req:true,inline:true,top:true,help:"You will need this code and your email to return at Fall break. It is not a password: do not reuse a bank PIN."},
+    {id:"gender",path:"demographics.gender",label:"Gender",type:"seg",req:true,options:["Woman","Man","Non-binary","Prefer not to say"]},
+    {id:"nationality",path:"demographics.nationality",label:"Nationality",type:"combo",req:true,options:COUNTRIES,max:2,help:"Up to two."},
+    {id:"languagesSpoken",path:"demographics.languagesSpoken",label:"Languages you speak",type:"chips",req:true,options:LANGS,other:true}],
+  acad:[
+    {id:"major",path:"academic.major",label:"Major",type:"seg",req:true,options:MAJORS},
+    {id:"minor",path:"academic.minor",label:"Minor",type:"chips",req:true,options:MINORS,exclusive:["None","Undecided"],max:2,help:"Up to two minors."},
+    {id:"relatedCourses",path:"academic.relatedCourses",label:"Related courses you have already taken",type:"courses",req:true,groups:RELATED_COURSES,other:true,exclusive:"None yet",help:"NU-Q courses from Fall 2025 and Spring 2026 that connect to this course. Choose every one you have taken, or None yet."}]
+};
+const TABS = [["demo","Demographics"],["acad","Academic"]];
+const FIELD = {}; Object.entries(FIELDS).forEach(([t,fs])=>fs.forEach(f=>{f.tab=t;FIELD[f.id]=f}));
+const FIELD_BY_PATH = {}; Object.values(FIELD).forEach(f=>{FIELD_BY_PATH[f.path]=f.id; if(f.otherPath)FIELD_BY_PATH[f.otherPath]=f.id});
+const EMAIL_RE = /^[^\s@]+@(u\.)?northwestern\.edu$/i;
+
+const ICONS = {
+  profile:"M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6", calendar:"M4 6h16v14H4zM4 10h16M8 3v4M16 3v4",
+  bolt:"M13 2 4 14h7l-1 8 9-12h-7z", chip:"M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4",
+  notech:"M8 3h8v18H8zM11 18h2M3 3l18 18", book:"M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5M8 7h7",
+  stack:"M4 6h16M4 12h16M4 18h10", globe:"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18",
+  map:"M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15", doc:"M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5",
+  lock:"M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4", check:"M5 12l5 5 9-10", shield:"M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z",
+  ext:"M14 4h6v6M20 4l-9 9M18 14v6H4V6h6", info:"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8h0",
+  star:"M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z",
+  clip:"M8 4h8v3H8zM6 5H5v16h14V5h-1M9 12h6M9 16h4",
+  play:"M8 5v14l11-7z", audio:"M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4",
+  download:"M12 4v11M7 10l5 5 5-5M5 20h14", copy:"M9 9h11v11H9zM5 15H4V4h11v1"};
+const ic = (n,s=20,w=1.8) => `<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICONS[n]||""}"/></svg>`;
+
+document.documentElement.dataset.palette = PALETTE;
+/* =====================================================================
+   HELPERS
+   ===================================================================== */
+const $ = (s,r=document)=>r.querySelector(s);
+const $$ = (s,r=document)=>[...r.querySelectorAll(s)];
+const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm = s => String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+const sleep = ms => new Promise(r=>setTimeout(r,ms));
+const getPath = (o,p)=>p.split(".").reduce((a,k)=>a==null?undefined:a[k],o);
+function setPath(o,p,v){const ks=p.split(".");let a=o;ks.slice(0,-1).forEach(k=>{if(a[k]==null||typeof a[k]!=="object")a[k]={};a=a[k]});a[ks[ks.length-1]]=v}
+const nowISO = ()=>new Date().toISOString();
+const fmtDate = iso => iso ? new Date(iso).toLocaleString(undefined,{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}) : "";
+const list = a => (Array.isArray(a)?a:[]).filter(Boolean).join(", ");
+const empireName = id => (EMPIRES.find(e=>e.id===id)||{}).name||"";
+const majorText = a => a.major==="Other"?(a.majorOther||"Other"):a.major;
+
+function newStudent(){const t=nowISO();return{
+  id:"",createdAt:t,updatedAt:t,personalCode:"",firstName:"",lastName:"",email:"",
+  demographics:{gender:"",nationality:[],languagesSpoken:[]},
+  academic:{major:"",majorOther:"",minor:[],relatedCourses:[]},
+  policies:{attendanceAgreed:false,attendanceAgreedAt:null,hiddenCostSeenAt:null,aiUse:null,essayAllowed:null,noTechAcknowledged:false,noTechAcknowledgedAt:null},
+  foundation:{acknowledged:false,acknowledgedAt:null},
+  assignments:{assignment1Format:"",finalFormat:"",acknowledged:false,acknowledgedAt:null},
+  empire:"", empireChosenAt:null, personalAck:false, personalAckAt:null, presentationDay:"", syllabusSavedAt:null,
+  progress:{lastCompletedStep:0}}}
+function merge(base,src){ if(!src||typeof src!=="object")return base;
+  for(const k of Object.keys(src)){const v=src[k];
+    if(v&&typeof v==="object"&&!Array.isArray(v)&&base[k]&&typeof base[k]==="object"&&!Array.isArray(base[k]))merge(base[k],v);
+    else base[k]=Array.isArray(v)?v.slice():v}
+  return base}
+const plain = o => JSON.parse(JSON.stringify(o));
+
+/* =====================================================================
+   STATE + STORAGE
+   ===================================================================== */
+let student = newStudent();
+const state = {currentStep:0, tab:"demo", codeConfirm:"", errors:{}, showResume:false, resumeMsg:"", admin:{ok:false,rows:[],q:"",sort:"updatedAt",dir:-1}};
+let DB=null, USER=null, UID=null, DL=null, REMOTE=null, remoteChecked=false;
+
+const LS_KEY="wok.records.v2";
+function localAll(){try{return JSON.parse(localStorage.getItem(LS_KEY)||"{}")}catch(e){return{}}}
+function saveLocal(){try{if(!student.email)return;const all=localAll();all[student.email.toLowerCase()]=plain(student);localStorage.setItem(LS_KEY,JSON.stringify(all))}catch(e){}}
+let chain=Promise.resolve();
+function save(){
+  student.updatedAt=nowISO(); if(!student.id) student.id = UID || ("local-"+Math.random().toString(36).slice(2,10));
+  saveLocal(); mirrorToSheet();
+  if(!DB||!UID){ setSaveState(remoteChecked?"Saved on this device":"Saved",false); return Promise.resolve() }
+  setSaveState("Saving…",true); chain=chain.then(()=>saveRemote(0)); return chain }
+async function saveRemote(attempt){
+  try{ await DB.doc("students/"+UID).set(plain(student)); REMOTE=plain(student); setSaveState("Saved",false) }
+  catch(e){ const code=e&&e.code;
+    if(code==="invalid_argument"){ setSaveState("Saved on this device",false); toast(`Your access is view-only, so your answers are kept on this device. Ask ${PROFESSOR} for Contributor access.`); return }
+    if(["quota_exceeded","revoked","not_granted","capability_disabled"].includes(code)){ setSaveState("Saved on this device",false); toast("The class database is not reachable. Your answers are kept on this device."); return }
+    if(attempt<5){ toast("Couldn't save. Retrying…"); await sleep(1200*2**attempt+Math.random()*400); return saveRemote(attempt+1) }
+    setSaveState("Not saved",false); toast("Still couldn't save. Keep this tab open; we will try again at the next step.") } }
+function mirrorToSheet(){ if(!/^https:\/\/script\.google\.com\//.test(SHEET_ENDPOINT))return;
+  try{ fetch(SHEET_ENDPOINT,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(plain(student))}).catch(()=>{}) }catch(e){} }
+function setSaveState(t,busy){const el=$("#saveState");if(!el)return;el.className="savestate"+(busy?" busy":"");el.innerHTML=t?`<i></i>${esc(t)}`:""}
+
+/* =====================================================================
+   FRAME
+   ===================================================================== */
+function toast(msg){const t=document.createElement("div");t.className="toast";t.textContent=msg;$("#toasts").appendChild(t);setTimeout(()=>t.remove(),4200)}
+function navMsg(t){$("#navMsg").textContent=t||""}
+let NAV={};
+function setNav({back=true,reset=true,next="Next",onNext=null,dim=false}={}){
+  NAV={onNext}; $("#backBtn").disabled=!back; $("#resetBtn").disabled=!reset||!RESETS[state.currentStep];
+  $("#nextLabel").textContent=next; $("#nextBtn").classList.toggle("dim",!!dim); $("#nextBtn").style.display=onNext?"":"none"; navMsg("") }
+function layout(mode){$("#main").className="main"+(mode==="split"?"":" "+mode);document.body.classList.toggle("app-title",mode==="title");if(mode!=="split")$("#panel").innerHTML=""}
+function enter(el){if(!el)return;el.classList.remove("enter");void el.offsetWidth;el.classList.add("enter")}
+function shake(el){if(el&&el.animate)el.animate([{transform:"translateX(0)"},{transform:"translateX(-6px)"},{transform:"translateX(6px)"},{transform:"translateX(0)"}],{duration:300})}
+
+function renderTopbar(){
+  const n=state.currentStep; $("#stepc").innerHTML = n===0?"Welcome":`Step ${n}<small>of ${TOTAL_STEPS}</small>`;
+  const ro = n!==1; ["#tbFirst","#tbLast"].forEach(s=>{$(s).readOnly=ro; $(s).tabIndex=ro?-1:0});
+  $("#tbFirst").value=student.firstName; $("#tbLast").value=student.lastName;
+  $("#names").style.visibility = n===0?"hidden":"visible" }
+const maxReachable = ()=>Math.min(student.progress.lastCompletedStep+1,TOTAL_STEPS);
+function renderSteps(){const last=student.progress.lastCompletedStep, cur=state.currentStep, reach=maxReachable();
+  $("#steps").innerHTML=STEPS.map(s=>{const st = s.n===cur?"current":s.n<=last?"done":s.n<=reach?"open":"lockd";
+    const badge = st==="done"?`<span class="badge">${ic("check",12,3)}</span>`:st==="lockd"?`<span class="badge">${ic("lock",11,2.2)}</span>`:"";
+    return `<button type="button" class="tile ${st}" ${st==="lockd"?'aria-disabled="true"':`data-act="goto" data-val="${s.n}"`} aria-current="${st==="current"?"step":"false"}" title="Step ${s.n}: ${esc(s.label)}"><span class="sq">${ic(s.icon,24,1.7)}${badge}</span><span class="lb">${esc(s.label)}</span></button>`}).join("");
+  const c=$(".tile.current"); if(c&&window.innerWidth>860)c.scrollIntoView({block:"nearest"}) }
+
+const RENDER = {0:renderStep0,1:renderStep1,2:renderStep2,3:renderStep3,4:renderStep4,5:renderStep5,6:renderAssessments,7:renderReadings,8:renderFallBreak,9:renderPersonal,10:renderWeek15};
+function go(n){ state.currentStep=n; state.errors={}; render(); $("#stage").scrollTop=0; try{window.scrollTo(0,0)}catch(e){} }
+function render(){ (RENDER[state.currentStep]||renderStep0)(); renderTopbar(); renderSteps(); enter($("#panel")); enter($("#stage")) }
+function completeStep(n){ student.progress.lastCompletedStep=Math.max(student.progress.lastCompletedStep,n); save(); if(n<TOTAL_STEPS)go(n+1); else render() }
+
+/* reading card */
+let cvi=0;
+const KIND = {watch:{icon:"play",label:"Watch",verb:"Watch"}, listen:{icon:"audio",label:"Listen",verb:"Listen"}, film:{icon:"play",label:"Film",verb:"Watch"}, article:{icon:"doc",label:"Article",verb:"Read"}, read:{icon:"book",label:"Read",verb:"Read"}};
+const kindOf = r => KIND[r.kind]||KIND.read;
+function coverHTML(r){
+  const k=kindOf(r), media=r.kind&&r.kind!=="read";
+  if(r.cover) return `<div class="cover"><img src="${esc(r.cover)}" alt="Cover of ${esc(r.title)}" loading="lazy">${media?`<span class="kbadge">${ic(k.icon,13,2.2)} ${k.label}</span>`:""}</div>`;
+  if(media) return `<div class="cover media cv${(cvi++)%4}"><span class="mic">${ic(k.icon,30,1.8)}</span><span class="ct">${esc(r.title)}</span><span class="ca">${k.label}</span></div>`;
+  return `<div class="cover cv${(cvi++)%4}"><span class="ct">${esc(r.title)}</span><span class="ca">${esc(r.author)}</span></div>` }
+function linksHTML(r){
+  const k=kindOf(r); const urls=[r.url,r.url2].filter(Boolean);
+  return urls.map((u,i)=>`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${k.verb==="Read"?"Open":k.verb}${urls.length>1?" "+(i+1):""} ${ic("ext",12,2.2)}</a>`).join(" ") }
+function cardHTML(cls,r){
+  return `<article class="rcard">${coverHTML(r)}<div class="rmeta"><span class="rc">Class ${cls.no} · ${esc(shortDate(cls.no))}</span>
+    <h4>${esc(r.title)}</h4><p>${esc(r.author)}${r.detail?" · "+esc(r.detail):""}</p>${r.all?`<p class="allnote">Read by every student</p>`:""}${linksHTML(r)}</div></article>` }
+function weekHTML(w,pick){ cvi=w.week;
+  const cards = w.classes.map(c=>(pick?pick(c):c.readings).map(r=>cardHTML(c,r)).join("")).join("");
+  const topics = w.classes.map(c=>c.topic).filter(Boolean);
+  return `<section class="wsec"><header><span class="wn">Week ${w.week} · ${esc(WEEK_DATES[w.week])}</span><h3>${esc(w.theme)}</h3></header>${pick&&topics.length?`<p class="wtopics">${topics.map(esc).join(" · ")}</p>`:""}<div class="rgrid">${cards}</div></section>` }
+
+/* =====================================================================
+   STEP 0: WELCOME
+   ===================================================================== */
+function renderStep0(){
+  layout("title"); const hasRemote = REMOTE && REMOTE.email;
+  $("#stage").innerHTML=`<div class="hero">
+      <h1>Ways of Knowing</h1>
+      <p class="sub">Decolonize your syllabus</p>
+      <p class="lead">Complete this journey to get a personalized syllabus built around who you are and what you already know.</p>
+      <p class="priv">${ic("shield",18)} Your answers are stored securely and shared only with ${PROFESSOR}.</p>
+      <div class="herobtns">
+        <button class="next" type="button" data-act="start">Start<svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+        <button class="linkbtn" type="button" data-act="toggle-resume">Returning? Continue my journey</button>
+      </div>
+      <form class="resume glass" id="resumeForm" ${state.showResume?"":"hidden"} novalidate>
+        <p>${esc(state.resumeMsg || "Enter your email and your 4-digit code.")}</p>
+        <div class="rrow"><input class="inp" id="rEmail" type="email" placeholder="name@u.northwestern.edu" aria-label="Email" value="${esc(hasRemote?REMOTE.email:"")}"><input class="inp" id="rCode" inputmode="numeric" maxlength="4" placeholder="Code" aria-label="4-digit code" autocomplete="off"></div>
+        <p class="err" id="rErr" hidden></p>
+        <button class="bigbtn" type="submit">Continue my journey</button>
+      </form>
+    </div>`;
+  setNav({back:false,reset:false,onNext:null});
+  $("#resumeForm").addEventListener("submit",e=>{e.preventDefault();tryResume($("#rEmail").value,$("#rCode").value)}) }
+function tryResume(email,code){
+  email=String(email||"").trim().toLowerCase(); code=String(code||"").trim();
+  const err=$("#rErr"); const fail=m=>{err.textContent=m;err.hidden=false};
+  if(!EMAIL_RE.test(email))return fail("Enter your NU-Q email.");
+  if(!/^\d{4}$/.test(code))return fail("Enter your 4-digit code.");
+  let rec=null;
+  if(REMOTE&&String(REMOTE.email).toLowerCase()===email) rec = REMOTE.personalCode===code?REMOTE:"bad";
+  if(!rec){const loc=localAll()[email]; if(loc) rec = loc.personalCode===code?loc:"bad"}
+  if(rec==="bad")return fail("That code does not match this email.");
+  if(!rec)return fail("We couldn't find a journey with that email. Check the address, or press Start to begin.");
+  student=merge(newStudent(),rec); state.codeConfirm=code;
+  toast("Welcome back, "+(student.firstName||"")+".");
+  go(maxReachable()) }
+
+/* =====================================================================
+   STEP 1: PROFILE (Demographics → Academic)
+   ===================================================================== */
+function renderStep1(){ layout("wide"); $("#stage").innerHTML=`<div class="pform" id="pform"></div>`; drawProfilePanel(); drawProfileCard(); setProfileNav() }
+function setProfileNav(){ setNav({back:true,reset:true,next:state.tab==="demo"?"Next: Academic":"Next",onNext:nextProfile}) }
+function demoValid(){return !Object.keys(validate("demo")).length}
+function drawProfilePanel(){
+  const p=$("#pform"); if(!p)return; const st=$("#stage"), top=st.scrollTop; const errTabs=new Set(Object.keys(state.errors).map(id=>FIELD[id]&&FIELD[id].tab));
+  p.innerHTML=`<div class="phead"><h2 class="ptitle">Customize your profile</h2></div>
+    <div class="consent">${ic("shield",18)}<span>Your answers are visible only to ${PROFESSOR} and are used to personalize your syllabus.</span></div>
+    <div class="tabs" role="tablist">${TABS.map(([k,l],i)=>{const ok=!Object.keys(validate(k)).length;return `<button type="button" role="tab" aria-selected="${state.tab===k}" class="tab ${state.tab===k?"on":""} ${ok?"ok":""}" data-act="tab" data-val="${k}"><span class="num">${ok?"✓":i+1}</span>${l}${errTabs.has(k)?'<span class="dot"></span>':""}</button>`}).join("")}</div>
+    <div class="fields">${FIELDS[state.tab].map(fieldHTML).join("")}</div>
+    <p class="reqnote"><span class="req">*</span> Required. Complete Demographics first, then Academic.</p>`;
+  st.scrollTop=top; drawProfileCard() }
+function fieldHTML(f){
+  const v=getPath(student,f.path), err=state.errors[f.id], id="f-"+f.id; let c="";
+  switch(f.type){
+    case "text": case "email":
+      c=`<input class="inp" id="${id}" type="${f.type}" data-path="${f.path}" value="${esc(v)}" placeholder="${esc(f.ph||"")}" autocomplete="${f.ac||"off"}">`;break;
+    case "code":
+      c=`<div class="code2"><input class="inp" id="${id}" data-kind="code" data-path="${f.path}" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="4 digits" value="${esc(v)}" aria-label="Personal code"><input class="inp" id="f-code2" data-kind="code" data-local="codeConfirm" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Repeat" value="${esc(state.codeConfirm)}" aria-label="Repeat personal code"></div>`;break;
+    case "select":{
+      const opt=o=>`<option ${v===o?"selected":""}>${esc(o)}</option>`;
+      const body=f.groups?f.groups.map(([g,os])=>`<optgroup label="${esc(g)}">${os.map(opt).join("")}</optgroup>`).join(""):f.options.map(opt).join("");
+      c=`<select class="inp" id="${id}" data-path="${f.path}"><option value="">Select…</option>${body}</select>`;
+      if(f.otherPath&&v==="Other")c+=`<input class="inp" style="margin-top:8px" data-path="${f.otherPath}" value="${esc(getPath(student,f.otherPath))}" placeholder="Type your major" aria-label="Your major">`;break}
+    case "seg":
+      c=`<div class="seg" role="radiogroup">${f.options.map(o=>`<button type="button" class="segb ${v===o?"on":""}" role="radio" aria-checked="${v===o}" data-act="seg" data-path="${f.path}" data-val="${esc(o)}">${esc(o)}</button>`).join("")}</div>`;break;
+    case "chips":{
+      const arr=Array.isArray(v)?v:(v?[v]:[]); const opts=[...f.options,...arr.filter(x=>!f.options.includes(x))];
+      c=`<div class="chips">${opts.map(o=>`<button type="button" class="chip ${arr.includes(o)?"on":""}" aria-pressed="${arr.includes(o)}" data-act="chip" data-path="${f.path}" data-val="${esc(o)}">${esc(o)}</button>`).join("")}
+        ${f.other?`<span class="addother"><input class="inp sm" data-other="${f.id}" placeholder="Add other" aria-label="Add another option"><button type="button" class="addbtn" data-act="addOther" data-path="${f.path}" aria-label="Add">+</button></span>`:""}</div>`;break}
+    case "courses":{
+      const arr=v||[]; const known=f.groups.flatMap(g=>g[1]); const extra=arr.filter(x=>!known.includes(x)&&x!==f.exclusive);
+      const q=norm((state.cfilter||"").trim()), show=o=>!q||norm(o).includes(q)||arr.includes(o);
+      const chip=o=>`<button type="button" class="chip ${arr.includes(o)?"on":""}" aria-pressed="${arr.includes(o)}" data-act="chip" data-path="${f.path}" data-val="${esc(o)}" ${show(o)?"":"hidden"}>${esc(o)}</button>`;
+      c=`<div class="courses"><input class="inp sm cfilter" data-cfilter="1" placeholder="Search by code or title" aria-label="Search courses" value="${esc(state.cfilter||"")}">
+        ${f.groups.map(([g,os])=>`<div class="cgroup" ${os.some(show)?"":"hidden"}><span class="cg">${esc(g)}</span><div class="chips">${os.map(chip).join("")}</div></div>`).join("")}
+        <div class="cgroup"><span class="cg">Other</span><div class="chips">${[f.exclusive,...extra].map(chip).join("")}
+        <span class="addother"><input class="inp sm" data-other="${f.id}" placeholder="Add another course" aria-label="Add another course"><button type="button" class="addbtn" data-act="addOther" data-path="${f.path}" aria-label="Add">+</button></span></div></div></div>`;break}
+    case "combo":{
+      const arr=v||[];
+      c=`<div class="combo"><div class="chips">${arr.map(o=>`<button type="button" class="chip on" data-act="combo-remove" data-path="${f.path}" data-val="${esc(o)}" aria-label="Remove ${esc(o)}">${esc(o)}<span class="x">×</span></button>`).join("")}</div>
+        ${arr.length<f.max?`<input class="inp" id="${id}" data-combo="${f.id}" placeholder="Search countries" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="cl-${f.id}">`:""}
+        <div class="combo-list" id="cl-${f.id}" role="listbox" hidden></div></div>`;break}
+  }
+  const plainLbl = ["seg","chips","combo","courses"].includes(f.type);
+  const lab = `<${plainLbl?"span":"label"} class="lbl" ${plainLbl?"":`for="${id}"`}>${esc(f.label)}${f.req?'<span class="req">*</span>':""}</${plainLbl?"span":"label"}>`;
+  return `<div class="row ${f.inline?"inline":"stack"} ${f.top?"top":""} ${err?"has-err":""}" data-fid="${f.id}">${lab}<div class="ctl">${c}${f.help?`<p class="help">${esc(f.help)}</p>`:""}<p class="err" id="err-${f.id}" ${err?"":"hidden"}>${esc(err||"")}</p></div></div>` }
+function validate(tab){const s=student,E={};
+  if(tab==="demo"){
+    if(!s.firstName.trim())E.firstName="Enter your first name.";
+    if(!s.lastName.trim())E.lastName="Enter your last name.";
+    if(!s.email.trim())E.email="Enter your NU-Q email.";
+    else if(!EMAIL_RE.test(s.email.trim()))E.email="Use an address ending in @u.northwestern.edu or @northwestern.edu.";
+    if(!/^\d{4}$/.test(s.personalCode))E.personalCode="Choose a 4-digit code.";
+    else if(state.codeConfirm!==s.personalCode)E.personalCode="Repeat the same 4 digits in the second box.";
+    if(!s.demographics.gender)E.gender="Choose an option.";
+    if(!s.demographics.nationality.length)E.nationality="Choose at least one nationality.";
+    if(!s.demographics.languagesSpoken.length)E.languagesSpoken="Choose at least one language.";
+  } else {
+    if(!s.academic.major)E.major="Choose your major.";
+    else if(s.academic.major==="Other"&&!String(s.academic.majorOther||"").trim())E.major="Type your major.";
+    if(!minorsOf(s.academic).length)E.minor="Choose your minor, or None / Undecided.";
+    if(!s.academic.relatedCourses.length)E.relatedCourses="Choose at least one, or None yet.";
+  } return E}
+function showErrors(E){ state.errors=E; drawProfilePanel(); drawProfileCard();
+  const first=Object.keys(E)[0]; const row=$(`[data-fid="${first}"]`);
+  if(row){row.scrollIntoView({block:"center",behavior:"smooth"}); const inp=$("input,select,button",row); if(inp)setTimeout(()=>inp.focus({preventScroll:true}),300)}
+  const n=Object.keys(E).length; navMsg(n===1?"One answer needs attention.":n+" answers need attention.") }
+function nextProfile(){
+  if(state.tab==="demo"){ const E=validate("demo"); if(Object.keys(E).length)return showErrors(E);
+    state.errors={}; state.tab="acad"; student.email=student.email.trim().toLowerCase(); save(); drawProfilePanel(); drawProfileCard(); setProfileNav(); $("#stage").scrollTop=0; return }
+  const Ed=validate("demo"); if(Object.keys(Ed).length){state.tab="demo";setProfileNav();return showErrors(Ed)}
+  const E=validate("acad"); if(Object.keys(E).length)return showErrors(E);
+  student.firstName=student.firstName.trim(); student.lastName=student.lastName.trim();
+  completeStep(1) }
+function drawProfileCard(){
+  const m=$("#mini"); if(!m)return; const s=student;
+  const ini=((s.firstName[0]||"")+(s.lastName[0]||"")).toUpperCase()||"?";
+  const pill=(l,ok)=>`<span class="pill ${ok?"ok":""}">${ok?ic("check",11,3):""}${l}</span>`;
+  m.innerHTML=`<div class="ini">${esc(ini)}</div><div class="mn"><b>${esc((s.firstName+" "+s.lastName).trim()||"Your name")}</b><small>${esc(s.email||"Your NU-Q email")}</small></div><div class="pills">${pill("Demographics",demoValid())}${pill("Academic",!Object.keys(validate("acad")).length)}</div>` }
+
+/* =====================================================================
+   STEP 2: ATTENDANCE
+   ===================================================================== */
+function renderStep2(){
+  layout("wide"); const p=student.policies;
+  $("#stage").innerHTML=`<div class="focus"><div class="fcard">
+    <h2>Attendance policy</h2>
+    <p>This course is built on discussion. What you bring to the room shapes what everyone learns.</p>
+    <p class="big">This semester has <b>${TOTAL_SESSIONS} class sessions</b>, on Mondays and Wednesdays. To complete this course successfully, you must attend at least half of them: <b>${MIN_SESSIONS} classes</b>.</p>
+    <div id="agreeBox" style="margin-top:20px">${p.attendanceAgreed?`<div class="agreed">${ic("check",20,2.4)}<span>Agreed on ${esc(fmtDate(p.attendanceAgreedAt))}</span></div>`:`<button type="button" class="bigbtn" data-act="agree">${ic("check",20,2.4)} I understand and agree</button>`}</div>
+  </div></div>`;
+  setNav({dim:!p.attendanceAgreed,onNext:()=>{ if(!student.policies.attendanceAgreed){navMsg("Click “I understand and agree” to continue.");shake($('[data-act="agree"]'));return} completeStep(2)}}) }
+
+/* =====================================================================
+   STEP 3: THE HIDDEN COST OF AI (collage to be added)
+   ===================================================================== */
+/* Hidden cost: real headline screenshots (each links to the article). Key words circled in red. */
+const COLLAGE = [{"src": "collage/03.jpg", "url": "https://www.nature.com/articles/s41586-024-07856-5", "alt": "Nature: AI generates covertly racist decisions about people based on their dialect", "x": 1.72, "y": 2.54, "w": 27.51, "r": 1.5, "z": 15, "iw": 800, "ih": 440}, {"src": "collage/01.jpg", "url": "https://time.com/6247678/openai-chatgpt-kenya-workers/", "alt": "TIME: Exclusive: OpenAI Used Kenyan Workers on Less Than $2 Per Hour to Make ChatGPT Less Toxic", "x": 28.56, "y": 2.85, "w": 32.54, "r": -1.1, "z": 26, "iw": 800, "ih": 372}, {"src": "collage/02.jpg", "url": "https://www.theguardian.com/world/2023/jul/11/uruguay-drought-water-google-data-center", "alt": "The Guardian: 'It's pillage': thirsty Uruguayans decry Google's plan to exploit water supply", "x": 60.66, "y": 2.61, "w": 19.46, "r": 1.1, "z": 4, "iw": 800, "ih": 622}, {"src": "collage/14.jpg", "url": "https://www.pbs.org/newshour/world/in-south-korea-rise-of-explicit-deepfakes-wrecks-womens-lives-and-deepens-gender-divide", "alt": "PBS News (Associated Press): In South Korea, rise of explicit deepfakes wrecks women's lives and deepens gender divide", "x": 79.93, "y": 2.1, "w": 17.98, "r": 0.1, "z": 29, "iw": 800, "ih": 673}, {"src": "collage/12.jpg", "url": "https://www.amnesty.org/en/latest/news/2021/10/xenophobic-machines-dutch-child-benefit-scandal/", "alt": "Amnesty International: Dutch childcare benefit scandal an urgent wake-up call to ban racist algorithms", "x": 1.96, "y": 23.19, "w": 25.08, "r": 1.7, "z": 15, "iw": 800, "ih": 450}, {"src": "collage/17.jpg", "url": "https://www.npr.org/2020/06/24/882683463/the-computer-got-it-wrong-how-facial-recognition-led-to-a-false-arrest-in-mich", "alt": "NPR: 'The Computer Got It Wrong': How Facial Recognition Led To False Arrest Of Black Man", "x": 26.51, "y": 23.79, "w": 27.66, "r": -1.2, "z": 1, "iw": 800, "ih": 408}, {"src": "collage/07.jpg", "url": "https://www.technologyreview.com/2022/04/20/1050392/ai-industry-appen-scale-data-labels/", "alt": "MIT Technology Review: How the AI industry profits from catastrophe", "x": 53.94, "y": 23.21, "w": 19.29, "r": -1.7, "z": 29, "iw": 800, "ih": 585}, {"src": "collage/09.jpg", "url": "https://restofworld.org/2026/ai-datacenters-water-resistance-global/", "alt": "Rest of World: Big Tech's thirst for water is sparking a global resistance", "x": 72.47, "y": 23.17, "w": 25.47, "r": -0.1, "z": 15, "iw": 800, "ih": 443}, {"src": "collage/05.jpg", "url": "https://www.reuters.com/article/us-amazon-com-jobs-automation-insight-idUSKCN1MK08G/", "alt": "Reuters: Insight - Amazon scraps secret AI recruiting tool that showed bias against women", "x": 1.83, "y": 43.2, "w": 23.74, "r": -1.0, "z": 10, "iw": 800, "ih": 412}, {"src": "collage/13.jpg", "url": "https://www.hrw.org/report/2023/06/13/automated-neglect/how-world-banks-push-allocate-cash-assistance-using-algorithms", "alt": "Human Rights Watch: Automated Neglect: How The World Bank's Push to Allocate Cash Assistance Using Algorithms Threatens Rights", "x": 25.09, "y": 43.68, "w": 25.08, "r": -0.2, "z": 9, "iw": 800, "ih": 390}, {"src": "collage/15.jpg", "url": "https://www.404media.co/ice-is-using-a-new-facial-recognition-app-to-identify-people-leaked-emails-show/", "alt": "404 Media: ICE Is Using a New Facial Recognition App to Identify People, Leaked Emails Show", "x": 49.95, "y": 43.57, "w": 13.08, "r": 1.6, "z": 3, "iw": 800, "ih": 748}, {"src": "collage/04.jpg", "url": "https://news.mit.edu/2018/study-finds-gender-skin-type-bias-artificial-intelligence-systems-0212", "alt": "MIT News: Study finds gender and skin-type bias in commercial artificial-intelligence systems", "x": 63.32, "y": 43.32, "w": 16.25, "r": -1.0, "z": 10, "iw": 800, "ih": 602}, {"src": "collage/11.jpg", "url": "https://www.amnesty.org/en/latest/news/2023/05/israel-opt-israeli-authorities-are-using-facial-recognition-technology-to-entrench-apartheid/", "alt": "Amnesty International: Israel/OPT: Israeli authorities are using facial recognition technology to entrench apartheid", "x": 78.97, "y": 43.58, "w": 18.74, "r": -1.4, "z": 4, "iw": 800, "ih": 522}, {"src": "collage/20.jpg", "url": "https://citizen.digital/tech/kenyans-who-trained-openai-models-decry-low-pay-poor-working-conditions-n353525", "alt": "Citizen Digital (Kenya): Kenyans who trained OpenAI models decry low pay, poor working conditions", "x": 2.26, "y": 60.64, "w": 17.68, "r": 1.6, "z": 28, "iw": 800, "ih": 630}, {"src": "collage/10.jpg", "url": "https://www.context.news/ai/thirsty-data-centres-spring-up-in-water-poor-mexican-town", "alt": "Context (Thomson Reuters Foundation): Thirsty data centres spring up in water-poor Mexican town", "x": 19.64, "y": 60.45, "w": 21.22, "r": 1.5, "z": 2, "iw": 800, "ih": 525}, {"src": "collage/06.jpg", "url": "https://www.technologyreview.com/2022/12/12/1064751/the-viral-ai-avatar-app-lensa-undressed-me-without-my-consent/", "alt": "MIT Technology Review: The viral AI avatar app Lensa undressed me—without my consent", "x": 40.46, "y": 61.26, "w": 20.07, "r": -0.4, "z": 3, "iw": 800, "ih": 555}, {"src": "collage/18.jpg", "url": "https://www.bbc.com/news/technology-65102150", "alt": "BBC News: AI could replace equivalent of 300 million jobs - report", "x": 59.96, "y": 60.44, "w": 38.54, "r": 0.6, "z": 11, "iw": 800, "ih": 289}, {"src": "collage/16.jpg", "url": "https://www.hrw.org/report/2019/05/01/chinas-algorithms-repression/reverse-engineering-xinjiang-police-mass", "alt": "Human Rights Watch: China's Algorithms of Repression: Reverse Engineering a Xinjiang Police Mass Surveillance App", "x": 1.5, "y": 80.18, "w": 25.34, "r": 1.7, "z": 25, "iw": 800, "ih": 390}, {"src": "collage/19.jpg", "url": "https://news.stanford.edu/stories/2025/05/digital-divide-ai-llms-exclusion-non-english-speakers-research", "alt": "Stanford Report (Stanford University): How AI is leaving non-English speakers behind", "x": 27.18, "y": 79.97, "w": 18.65, "r": 0.7, "z": 1, "iw": 800, "ih": 530}, {"src": "collage/21.jpg", "url": "https://www.dawn.com/news/1949310", "alt": "Dawn (AFP): Behind generative AI curtain is gruelling, low-paid human work", "x": 44.81, "y": 80.66, "w": 28.49, "r": -1.2, "z": 18, "iw": 800, "ih": 347}, {"src": "collage/08.jpg", "url": "https://apnews.com/article/chatgpt-gpt4-iowa-ai-water-consumption-microsoft-f551fde98083d17a7e8d904f8be822c4", "alt": "AP News: Artificial intelligence technology behind ChatGPT was built in Iowa — with a lot of water", "x": 72.87, "y": 80.37, "w": 25.03, "r": 1.7, "z": 25, "iw": 800, "ih": 395}];
+function renderStep3(){
+  layout("wide");
+  $("#stage").innerHTML=`<div class="hcpage"><h2 class="sr-only">The hidden cost of AI</h2><div class="board" id="hcBoard">${COLLAGE.map(c=>`<a class="clip" href="${esc(c.url)}" target="_blank" rel="noopener" title="${esc(c.alt)}" style="z-index:${c.z};--r:${c.r}deg" data-a="${(c.iw/c.ih).toFixed(4)}"><img src="${esc(c.src)}" alt="${esc(c.alt)}" width="${c.iw}" height="${c.ih}"></a>`).join("")}</div></div>`;
+  layoutCollage(); window.removeEventListener("resize",layoutCollage); window.addEventListener("resize",layoutCollage);
+  setNav({reset:false,onNext:()=>{ if(!student.policies.hiddenCostSeenAt)student.policies.hiddenCostSeenAt=nowISO(); completeStep(3)}}) }
+/* justified rows that fill the whole work area, whatever its shape */
+function layoutCollage(){
+  const b=$("#hcBoard"); if(!b)return; const W=b.clientWidth, H=b.clientHeight; if(!W||!H)return;
+  const clips=[...b.children], a=clips.map(c=>+c.dataset.a), S=a.reduce((x,y)=>x+y,0), g=6; let best=null;
+  if(innerWidth<=700){clips.forEach(c=>{c.style.left=c.style.top=c.style.width=""});return}
+  for(let R=2;R<=8;R++){ const rows=[[]]; let sum=0; const target=S/R;
+    a.forEach((v,i)=>{ if(rows.length<R&&rows[rows.length-1].length&&sum+v/2>target*rows.length)rows.push([]); rows[rows.length-1].push(i); sum+=v });
+    const hs=rows.map(r=>(W-g*(r.length-1))/r.reduce((x,i)=>x+a[i],0)); const T=hs.reduce((x,y)=>x+y,0)+g*(rows.length-1);
+    const sc=Math.min(1,H/T), cover=Math.min(T,H)/H*sc; if(!best||cover>best.cover)best={rows,hs,sc,cover} }
+  const {rows,hs,sc}=best; const extra=Math.max(0,H-(hs.reduce((x,y)=>x+y,0)*sc+g*(rows.length-1))); let y=extra/2;
+  rows.forEach((r,ri)=>{ const h=hs[ri]*sc, tw=r.reduce((x,i)=>x+a[i]*h,0)+g*(r.length-1); let x=(W-tw)/2;
+    r.forEach(i=>{ const w=a[i]*h, k=1.04, el=clips[i]; el.style.left=(x-w*(k-1)/2)+"px"; el.style.top=(y-h*(k-1)/2)+"px"; el.style.width=(w*k)+"px"; x+=w+g }); y+=h+g }) }
+
+/* =====================================================================
+   STEP 4: WILL YOU USE AI?  (students can switch between the two answers on this page;
+   once they press Next the answer is final)
+   ===================================================================== */
+const aiLocked = () => !!student.policies.aiLockedAt || (student.progress.lastCompletedStep>=4 && !!student.policies.aiUse);
+function lockAI(){ if(!student.policies.aiLockedAt)student.policies.aiLockedAt=nowISO(); completeStep(4) }
+function renderStep4(){
+  layout("wide"); const p=student.policies, locked=aiLocked();
+  const res = p.aiUse==="yes"
+    ? `<div class="result glass"><h3>You chose to use AI</h3><p>Since there is a high risk that AI would write your essay for you, your assessments will be personalized and you will not be able to submit a written format. For Assessment 1, you will give an oral presentation to ${PROFESSOR}. For the final assessment, Assessment 2, you will choose an oral presentation or a multimodal project.</p>${locked?"":`<button type="button" class="bigbtn" data-act="ai-ok">I understand</button>`}</div>`
+    : p.aiUse==="no" ? `<div class="result glass"><h3>Thank you</h3><p>All assessment formats are open to you. For Assessment 1, you will write an essay. For Assessment 2, you will choose a research paper, a multimodal project or an oral presentation.</p>${locked?"":`<button type="button" class="bigbtn" data-act="ai-ok">Continue</button>`}</div>` : "";
+  $("#stage").innerHTML=`<div class="ask"><p class="pre">This course aims to decolonize how we know. AI often repeats colonial patterns of extraction, so we discourage its use.</p>
+    <h1 class="q">Will you use AI in this course?</h1>
+    <div class="choices"><button type="button" class="choice ${p.aiUse==="yes"?"on":""}" data-act="ai" data-val="yes" ${locked?"disabled":""}>Yes, I will use AI</button>
+    <button type="button" class="choice ${p.aiUse==="no"?"on":""}" data-act="ai" data-val="no" ${locked?"disabled":""}>No, I will not use AI</button></div>
+    ${res}<p class="small">${locked?"Your answer is final and cannot be changed.":"Once you press Next, your answer is final and cannot be changed."}</p></div>`;
+  setNav({reset:false,dim:!p.aiUse,onNext:()=>{ if(!student.policies.aiUse){navMsg("Choose an answer to continue.");return} lockAI()}}) }
+
+/* =====================================================================
+   STEP 5: NO-TECH POLICY
+   ===================================================================== */
+function renderStep5(){
+  layout("wide"); const p=student.policies;
+  $("#stage").innerHTML=`<div class="focus"><div class="fcard">
+    <h2>No-tech policy</h2>
+    <ul>
+      <li>Laptops and phones stay away during class discussion, unless ${PROFESSOR} asks you to use them.</li>
+      <li>Readings are printed and annotated by hand. Notes are taken by hand.</li>
+      <li>If you have a documented accessibility need, contact ${PROFESSOR} and an exception will be arranged.</li></ul>
+    <div class="why"><h3>Why we ask this</h3>
+      <p>Students who take notes by hand tend to understand ideas better than those who type, because typing often turns into word-for-word copying.</p>
+      <p>Multitasking on a laptop lowers learning for the person using it and for classmates who can see the screen.</p></div>
+    <label class="checkrow" id="ntRow"><input type="checkbox" id="notech" ${p.noTechAcknowledged?"checked":""}><span>I have read and acknowledge the no-tech policy</span></label>
+    <p class="err" id="ntErr" hidden>Tick the box to continue.</p></div></div>`;
+  setNav({next:"Continue",dim:!p.noTechAcknowledged,onNext:()=>{ if(!$("#notech").checked){$("#ntErr").hidden=false;navMsg("Tick the box to continue.");shake($("#ntRow"));return}
+    student.policies.noTechAcknowledged=true; if(!student.policies.noTechAcknowledgedAt)student.policies.noTechAcknowledgedAt=nowISO(); completeStep(5)}}) }
+
+/* =====================================================================
+   ASSESSMENT HELPERS
+   ===================================================================== */
+const usesAI = () => student.policies.aiUse==="yes";
+const fmtLabel = id => (FINAL_FORMATS.find(f=>f.id===id)||{}).label||"Not chosen yet";
+const a1Format = s => (s||student).policies.aiUse==="yes" ? "Oral presentation to "+PROFESSOR : "Essay (450–500 words)";
+const a1Why = () => usesAI()
+  ? `Since you said you will use AI, you will present this assessment orally to ${PROFESSOR} instead of writing an essay.`
+  : `Since you said you will not use AI, you will write this assessment as an essay.`;
+function a1CardHTML(){
+  return `<section class="acard"><span class="wn">Assessment 1 · Due ${esc(A1_DUE)}</span><h3>Why this region?</h3>
+    <p>${esc(A1_PROMPT)}</p>
+    <span class="fmt">${ic(usesAI()?"profile":"doc",15,2)} Your format: ${esc(a1Format())}</span>
+    <p class="help">${esc(a1Why())}</p></section>` }
+function a2CardHTML(interactive){
+  const a=student.assignments, ai=usesAI();
+  const choice = interactive
+    ? `<div class="seg" id="fmtRow" role="radiogroup">${FINAL_FORMATS.map(f=>{const off=ai&&f.id==="paper";return `<button type="button" role="radio" aria-checked="${a.finalFormat===f.id}" class="segb ${a.finalFormat===f.id?"on":""}" data-act="fmt" data-val="${f.id}" ${off?"disabled style=\"opacity:.4;text-decoration:line-through\"":""}>${esc(f.label)}</button>`}).join("")}</div>
+       <p class="help">${ai?"Since you said you will use AI, a research paper is not available to you. Choose a multimodal project or an oral presentation.":"Since you said you will not use AI, all three formats are open to you."}</p>
+       <p class="err" id="fmtErr" hidden>Choose a format for Assessment 2.</p>`
+    : `<span class="fmt">${ic("check",15,2.4)} Your format: ${esc(fmtLabel(a.finalFormat))}</span>`;
+  return `<section class="acard"><span class="wn">Assessment 2 · Week 15</span><h3>Presenting your findings</h3><p>${esc(A2_PROMPT)}</p>${choice}</section>` }
+
+/* =====================================================================
+   STEP 6: ASSESSMENTS
+   ===================================================================== */
+function renderAssessments(){
+  layout("wide"); const a=student.assignments;
+  $("#stage").innerHTML=`<div class="shelfpage"><div class="shead"><h2>Assessments</h2>
+    <p>You will have two assessments this semester. Each one is marked <b>Completed</b> or <b>Not Completed</b>. You do not need to start them now; this page shows you what is coming.</p></div>
+    <div class="acards">${a1CardHTML()}${a2CardHTML(true)}</div>
+    <div class="ackbar"><label class="checkrow" id="asRow"><input type="checkbox" id="asAck" ${a.acknowledged?"checked":""}><span>I understand the assessment policy.</span></label>
+    <p class="err" id="asErr" hidden>Tick the box to continue.</p></div></div>`;
+  setNav({dim:!(a.acknowledged&&a.finalFormat),onNext:()=>{
+    if(!student.assignments.finalFormat){$("#fmtErr").hidden=false;navMsg("Choose a format for Assessment 2.");shake($("#fmtRow"));return}
+    if(!$("#asAck").checked){$("#asErr").hidden=false;navMsg("Tick the box to continue.");shake($("#asRow"));return}
+    student.assignments.acknowledged=true; if(!student.assignments.acknowledgedAt)student.assignments.acknowledgedAt=nowISO();
+    completeStep(6)}}) }
+
+/* =====================================================================
+   STEP 7: WEEKS 1–7 (required readings + first PDF)
+   ===================================================================== */
+function pdfBlockHTML(full){
+  return `<div class="pdfblock"><div class="pdfic">${ic("doc",30,1.6)}</div><div><h3>${full?"Your full syllabus is ready":"Here is your syllabus for Weeks 1–7"}</h3>
+    <p>${full?`Weeks 1–15 with your ${esc(empireName(student.empire))} readings, your assessment formats and every class date, in the course syllabus format.`
+              :"Everything you will read and do until Fall break, with every class date, in the course syllabus format. Weeks 9–15 are added after you choose your region of interest during Fall break."}</p>
+    <button type="button" class="bigbtn" data-act="pdf" data-val="${full?"full":"part"}">${ic("download",18,2.2)} Download your syllabus (PDF)</button></div></div>` }
+function renderReadings(){
+  layout("wide"); const f=student.foundation;
+  $("#stage").innerHTML=`<div class="shelfpage"><div class="shead"><h2>Required readings: Weeks 1–7</h2>
+    <p>You are required to read all of these readings. They give you the foundation of the course, and along the way they introduce you to the four main colonizers: Russian Empire/USSR colonialism, the British Empire, France and Japan.</p></div>
+    <div class="weeks">${FOUNDATION.map(w=>weekHTML(w)).join("")}</div>
+    ${pdfBlockHTML(false)}
+    <div class="startnote"><h3>Congratulations: you are ready to start the course</h3>
+      <p>With this syllabus, you can begin your first class today. Read the texts week by week: by Fall break they will give you the knowledge you need to choose what to study next.</p>
+      <p><b>During Fall break (October 9 to 17), come back to this platform as a returning student</b> with your NU-Q email and your 4-digit personal code. You will choose your region of interest to personalize Weeks 9–15. This return is mandatory, because it is also where you complete Assessment 1.</p></div>
+    <div class="ackbar"><label class="checkrow" id="fdRow"><input type="checkbox" id="fdAck" ${f.acknowledged?"checked":""}><span>I understand that all readings for Weeks 1–7 are required.</span></label>
+    <p class="err" id="fdErr" hidden>Tick the box to continue.</p></div></div>`;
+  setNav({next:"Save and continue",dim:!f.acknowledged,onNext:()=>{ if(!$("#fdAck").checked){$("#fdErr").hidden=false;navMsg("Tick the box to continue.");$("#fdRow").scrollIntoView({block:"center",behavior:"smooth"});shake($("#fdRow"));return}
+    student.foundation.acknowledged=true; if(!student.foundation.acknowledgedAt)student.foundation.acknowledgedAt=nowISO(); toast("Your required readings are saved. See you at Fall break."); completeStep(7)}}) }
+
+/* =====================================================================
+   STEP 8: WEEK 8, FALL BREAK — Assessment 1 + choose your region
+   ===================================================================== */
+function closedForNow(){
+  $("#stage").innerHTML=`<div class="focus"><div class="fcard" style="text-align:center"><h2>See you at Fall break</h2><p>Come back during Fall break (October 9 to 17) with your email and 4-digit code to choose your region of interest and unlock Weeks 9–15.</p></div></div>`;
+  setNav({reset:false,onNext:null}) }
+function renderFallBreak(){
+  layout("wide"); if(!FALL_BREAK_OPEN)return closedForNow(); const emp=student.empire, ai=usesAI();
+  $("#stage").innerHTML=`<div class="shelfpage"><div class="shead"><span class="wn">Week 8 · Fall break · Friday, October 9 to Saturday, October 17</span><h2>Welcome back: it's Fall break</h2>
+    <p>You have two tasks this week. First, choose your region of interest. Then, complete Assessment 1.</p></div>
+    <div class="shead" style="margin-top:8px"><span class="wn">Task 1 of 2</span><h2 style="font-size:clamp(22px,2.4vw,30px)">Choose your region of interest</h2>
+    <p>In Weeks 1–7, you read the texts that gave you the foundation of this course. You also went quickly through each colonizer: you saw that they existed and that they share patterns. To understand better how colonialism works across different dimensions, choose one specific interest.</p>
+    <div class="note">${ic("info",18)}<span>The weekly themes for Weeks 9–15 are the same for the whole class. Your readings will come only from the colonizer you choose.</span></div></div>
+    <div class="empires" role="radiogroup">${EMPIRES.map(e=>`<button type="button" role="radio" aria-checked="${emp===e.id}" class="emp ${emp===e.id?"on":""}" data-act="empire" data-val="${e.id}"><b>${esc(e.name)}</b><span>${esc(e.where)}</span><span class="pick">${emp===e.id?"Your interest ✓":"Choose"}</span></button>`).join("")}</div>
+    <div class="shead" id="task2" style="margin-top:34px"><span class="wn">Task 2 of 2</span><h2 style="font-size:clamp(22px,2.4vw,30px)">Assessment 1: Why this region?</h2>
+    <p>${emp?`Well done: you chose the <b>${esc(empireName(emp))}</b> as the region you want to study in Weeks 9–15. Now explain your choice ${ai?`in an oral presentation to ${PROFESSOR}`:"in an essay"}, citing at least two readings from Weeks 1–7.`
+      :"Choose your region of interest above first. Then you will explain your choice in this assessment."}</p></div>
+    <div class="acards" style="grid-template-columns:minmax(0,1fr);max-width:860px;${emp?"":"opacity:.55"}">${a1CardHTML()}</div></div>`;
+  setNav({dim:!emp,onNext:()=>{ if(!student.empire){navMsg("Choose one colonizer to continue.");return} completeStep(8)}}) }
+
+/* =====================================================================
+   STEP 9: WEEKS 9–14 (personalized readings + full PDF)
+   ===================================================================== */
+function renderPersonal(){
+  layout("wide"); if(!FALL_BREAK_OPEN)return closedForNow();
+  if(!student.empire){go(8);return}
+  $("#stage").innerHTML=`<div class="shelfpage"><div class="shead"><h2>Your personalized syllabus: Weeks 9–14</h2>
+    <p>The weekly themes are shared by the whole class. Your readings follow your region of interest.</p>
+    <span class="focuschip">Interest: ${esc(empireName(student.empire))}<button type="button" data-act="goto" data-val="8">Change</button></span></div>
+    <div class="weeks">${PERSONAL.map(w=>weekHTML(w,c=>c.readings[student.empire]||[])).join("")}</div>
+    ${pdfBlockHTML(true)}
+    <div class="ackbar"><label class="checkrow" id="paRow"><input type="checkbox" id="paAck" ${student.personalAck?"checked":""}><span>I will read these readings.</span></label>
+    <p class="err" id="paErr" hidden>Tick the box to continue.</p></div></div>`;
+  setNav({dim:!student.personalAck,onNext:()=>{ if(!$("#paAck").checked){$("#paErr").hidden=false;navMsg("Tick the box to continue.");$("#paRow").scrollIntoView({block:"center",behavior:"smooth"});shake($("#paRow"));return}
+    student.personalAck=true; if(!student.personalAckAt)student.personalAckAt=nowISO(); completeStep(9)}}) }
+
+/* =====================================================================
+   STEP 10: WEEK 15 — Assessment 2 + presentation sign-up
+   ===================================================================== */
+function renderWeek15(){
+  layout("wide"); if(!FALL_BREAK_OPEN)return closedForNow(); const day=student.presentationDay;
+  $("#stage").innerHTML=`<div class="shelfpage"><div class="shead"><span class="wn">Week 15 · Monday, November 30 and Wednesday, December 2, 2026 · last week of classes</span>
+    <h2>Hooray, you made it to the last week</h2>
+    <p>In Weeks 9–14, the whole class read the same themes, each of you through a different colonizer. Now it is time for your second assessment: present your findings in an <b>individual 10–15-minute presentation</b>.</p></div>
+    <div class="acards" style="grid-template-columns:minmax(0,1fr);max-width:860px">${a2CardHTML(false)}</div>
+    <div class="shead" style="margin-top:24px"><h2 style="font-size:clamp(22px,2.4vw,30px)">Sign up for the class you want to present in</h2></div>
+    <div class="empires" id="presRow">${WEEK15.days.map(d=>`<button type="button" class="emp ${day===d.id?"on":""}" style="min-height:120px" data-act="present" data-val="${d.id}"><b>${esc(d.label)}</b><span>${esc(CLASS_DATES[d.no-1])} · ${esc(d.text)}</span><span class="pick">${day===d.id?"Signed up ✓":"Sign up"}</span></button>`).join("")}</div>
+    <p class="err" id="presErr" hidden>Choose your presentation day.</p></div>`;
+  setNav({reset:false,next:student.progress.lastCompletedStep>=10?"Done":"Finish",dim:!day,onNext:()=>{ if(!student.presentationDay){$("#presErr").hidden=false;navMsg("Sign up for a presentation day.");shake($("#presRow"));return}
+    if(!student.completedAt)student.completedAt=nowISO(); toast("All done. Your choices are saved for "+PROFESSOR+"."); completeStep(10)}}) }
+
+const FW_RAW={"H": "0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584,350,556,350,222,556,333,1000,556,556,333,1000,667,333,1000,350,611,350,350,222,222,333,333,350,556,1000,333,1000,500,333,944,350,500,667,278,333,556,556,556,556,260,556,333,737,370,556,584,333,737,333,400,584,333,333,333,556,537,278,333,333,365,556,834,834,834,611,667,667,667,667,667,667,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,500,556,556,556,556,278,278,278,278,556,556,556,556,556,556,556,584,611,556,556,556,556,500,556,500", "HB": "0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584,350,556,350,278,556,500,1000,556,556,333,1000,667,333,1000,350,611,350,350,278,278,500,500,350,556,1000,333,1000,556,333,944,350,500,667,278,333,556,556,556,556,280,556,333,737,370,556,584,333,737,333,400,584,333,333,333,611,556,278,333,333,365,556,834,834,834,611,722,722,722,722,722,722,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,556,556,556,556,556,278,278,278,278,611,611,611,611,611,611,611,584,611,611,611,611,611,556,611,556", "HI": "0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584,350,556,350,222,556,333,1000,556,556,333,1000,667,333,1000,350,611,350,350,222,222,333,333,350,556,1000,333,1000,500,333,944,350,500,667,278,333,556,556,556,556,260,556,333,737,370,556,584,333,737,333,400,584,333,333,333,556,537,278,333,333,365,556,834,834,834,611,667,667,667,667,667,667,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,500,556,556,556,556,278,278,278,278,556,556,556,556,556,556,556,584,611,556,556,556,556,500,556,500", "HBI": "0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584,350,556,350,278,556,500,1000,556,556,333,1000,667,333,1000,350,611,350,350,278,278,500,500,350,556,1000,333,1000,556,333,944,350,500,667,278,333,556,556,556,556,280,556,333,737,370,556,584,333,737,333,400,584,333,333,333,611,556,278,333,333,365,556,834,834,834,611,722,722,722,722,722,722,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,556,556,556,556,556,278,278,278,278,611,611,611,611,611,611,611,584,611,611,611,611,611,556,611,556", "T": "0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,250,333,408,500,500,833,778,180,333,333,500,564,250,333,250,278,500,500,500,500,500,500,500,500,500,500,278,278,564,564,564,444,921,722,667,667,722,611,556,722,722,333,389,722,611,889,722,722,556,722,667,556,611,722,722,944,722,722,611,333,278,333,469,500,333,444,500,444,500,444,333,500,500,278,278,500,278,778,500,500,500,500,333,389,278,500,500,722,500,500,444,480,200,480,541,350,500,350,333,500,444,1000,500,500,333,1000,556,333,889,350,611,350,350,333,333,444,444,350,500,1000,333,980,389,333,722,350,444,722,250,333,500,500,500,500,200,500,333,760,276,500,564,333,760,333,400,564,300,300,333,500,453,250,333,300,310,500,750,750,750,444,722,722,722,722,722,722,889,667,611,611,611,611,333,333,333,333,722,722,722,722,722,722,722,564,722,722,722,722,722,722,556,500,444,444,444,444,444,444,667,444,444,444,444,444,278,278,278,278,500,500,500,500,500,500,500,564,500,500,500,500,500,500,500,500", "TB": "0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,250,333,555,500,500,1000,833,278,333,333,500,570,250,333,250,278,500,500,500,500,500,500,500,500,500,500,333,333,570,570,570,500,930,722,667,722,722,667,611,778,778,389,500,778,667,944,722,778,611,778,722,556,667,722,722,1000,722,722,667,333,278,333,581,500,333,500,556,444,556,444,333,500,556,278,333,556,278,833,556,500,556,556,444,389,333,556,500,722,500,500,444,394,220,394,520,350,500,350,333,500,500,1000,500,500,333,1000,556,333,1000,350,667,350,350,333,333,500,500,350,500,1000,333,1000,389,333,722,350,444,722,250,333,500,500,500,500,220,500,333,747,300,500,570,333,747,333,400,570,300,300,333,556,540,250,333,300,330,500,750,750,750,500,722,722,722,722,722,722,1000,722,667,667,667,667,389,389,389,389,722,722,778,778,778,778,778,570,778,722,722,722,722,722,611,556,500,500,500,500,500,500,722,444,444,444,444,444,278,278,278,278,500,556,500,500,500,500,500,570,500,556,556,556,556,500,556,500", "TI": "0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,250,333,420,500,500,833,778,214,333,333,500,675,250,333,250,278,500,500,500,500,500,500,500,500,500,500,333,333,675,675,675,500,920,611,611,667,722,611,611,722,722,333,444,667,556,833,667,722,611,722,611,500,556,722,611,833,611,556,556,389,278,389,422,500,333,500,500,444,500,444,278,500,500,278,278,444,278,722,500,500,500,500,389,389,278,500,444,667,444,444,389,400,275,400,541,350,500,350,333,500,556,889,500,500,333,1000,500,333,944,350,556,350,350,333,333,556,556,350,500,889,333,980,389,333,667,350,389,556,250,389,500,500,500,500,275,500,333,760,276,500,675,333,760,333,400,675,300,300,333,500,523,250,333,300,310,500,750,750,750,500,611,611,611,611,611,611,889,667,611,611,611,611,333,333,333,333,722,667,722,722,722,722,722,675,722,722,722,722,722,556,611,500,500,500,500,500,500,500,667,444,444,444,444,444,278,278,278,278,500,500,500,500,500,500,500,675,500,500,500,500,500,444,500,444", "TBI": "0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,250,389,555,500,500,833,778,278,333,333,500,570,250,333,250,278,500,500,500,500,500,500,500,500,500,500,333,333,570,570,570,500,832,667,667,667,722,667,667,722,778,389,500,667,611,889,722,722,611,722,667,556,611,722,667,889,667,611,611,333,278,333,570,500,333,500,500,444,500,444,333,500,556,278,278,500,278,778,556,500,500,500,389,389,278,556,444,667,500,444,389,348,220,348,570,350,500,350,333,500,500,1000,500,500,333,1000,556,333,944,350,611,350,350,333,333,500,500,350,500,1000,333,1000,389,333,722,350,389,611,250,389,500,500,500,500,220,500,333,747,266,500,606,333,747,333,400,570,300,300,333,576,500,250,333,300,300,500,750,750,750,500,667,667,667,667,667,667,944,667,667,667,667,667,389,389,389,389,722,722,722,722,722,722,722,570,722,722,722,722,722,611,611,500,500,500,500,500,500,500,722,444,444,444,444,444,278,278,278,278,500,556,500,500,500,500,500,570,500,556,556,556,556,444,500,444"};
+
+/* =====================================================================
+   PDF SYLLABUS: a small built-in PDF writer (no external library).
+   Layout, fonts, sizes and colors follow Professor Jaber's syllabus:
+   Arial (Helvetica) 11 pt body, purple bold headings, Times 11 pt schedule table,
+   Arial 16/14/12 pt for the Northwestern University Policies pages.
+   ===================================================================== */
+const FW = (()=>{const o={};for(const k in FW_RAW)o[k]=FW_RAW[k].split(",").map(Number);return o})();
+const PURPLE=[79,42,132], LINKP=[112,48,160], BLACK=[0,0,0], BLUE=[17,85,204], SECGREY=[38,54,64], POLGREY=[33,33,33];
+const CP1252={0x20AC:128,0x201A:130,0x0192:131,0x201E:132,0x2026:133,0x2020:134,0x2021:135,0x2030:137,0x0160:138,0x2039:139,0x0152:140,0x017D:142,0x2018:145,0x2019:146,0x201C:147,0x201D:148,0x2022:149,0x0161:154,0x203A:155,0x0153:156,0x017E:158,0x0178:159};
+/* no em dashes or en dashes anywhere in the PDF */
+const pdfClean = s => String(s??"").replace(/\s*[—]\s*/g,", ").replace(/\s+–\s+/g," - ").replace(/–/g,"-").replace(/≠/g,"!=").replace(/·/g,"|").replace(/​/g,"");
+function encBytes(s){const out=[];for(const ch of s){const c=ch.codePointAt(0);
+  if(c===9)out.push(32); else if((c>=32&&c<127)||(c>=160&&c<256))out.push(c); else if(CP1252[c])out.push(CP1252[c]);
+  else{const b=ch.normalize("NFD").codePointAt(0);if(b>=32&&b<127)out.push(b);else if(b>=160&&b<256)out.push(b)}}return out}
+const textW = (s,font,size) => encBytes(s).reduce((a,c)=>a+(FW[font][c]||500),0)*size/1000;
+const n2 = v => (Math.round(v*100)/100).toString();
+const rgbOp = (c,op) => c.map(v=>n2(v/255)).join(" ")+" "+op;
+
+class MiniPDF{
+  constructor(){this.pages=[];this.images=[];this.addPage()}
+  addPage(){this.cur={ops:[],links:[]};this.pages.push(this.cur)}
+  text(str,x,y,font,size,color=BLACK){const b=encBytes(str);if(!b.length)return;
+    this.cur.ops.push(`BT /${font} ${size} Tf ${rgbOp(color,"rg")} 1 0 0 1 ${n2(x)} ${n2(792-y)} Tm <${b.map(c=>c.toString(16).padStart(2,"0")).join("")}> Tj ET`)}
+  rect(x,y,w,h,fill){this.cur.ops.push(`${rgbOp(fill,"rg")} ${n2(x)} ${n2(792-y-h)} ${n2(w)} ${n2(h)} re f`)}
+  line(x1,y1,x2,y2,color=BLACK,lw=1){this.cur.ops.push(`${rgbOp(color,"RG")} ${n2(lw)} w ${n2(x1)} ${n2(792-y1)} m ${n2(x2)} ${n2(792-y2)} l S`)}
+  image(img,x,y,w,h){let i=this.images.indexOf(img);if(i<0){this.images.push(img);i=this.images.length-1}
+    this.cur.ops.push(`q ${n2(w)} 0 0 ${n2(h)} ${n2(x)} ${n2(792-y-h)} cm /Im${i} Do Q`)}
+  link(x,y,w,h,url){this.cur.links.push({x,y,w,h,url})}
+  output(){
+    const chunks=[],offs=[];let len=0;const enc=new TextEncoder();
+    const put=d=>{const u=typeof d==="string"?Uint8Array.from(d,ch=>ch.charCodeAt(0)&255):d;chunks.push(u);len+=u.length};
+    const objs=[];const add=()=>{objs.push(null);return objs.length};
+    const FONTS={H:"Helvetica",HB:"Helvetica-Bold",HI:"Helvetica-Oblique",HBI:"Helvetica-BoldOblique",T:"Times-Roman",TB:"Times-Bold",TI:"Times-Italic",TBI:"Times-BoldItalic"};
+    const catalog=add(),pagesId=add();const fontIds={};for(const k in FONTS)fontIds[k]=add();
+    const imgIds=this.images.map(()=>add());
+    const pageIds=this.pages.map(()=>({page:add(),content:add(),links:[]}));
+    this.pages.forEach((p,i)=>p.links.forEach(()=>pageIds[i].links.push(add())));
+    const body={};
+    body[catalog]="<< /Type /Catalog /Pages "+pagesId+" 0 R >>";
+    body[pagesId]=`<< /Type /Pages /Kids [${pageIds.map(p=>p.page+" 0 R").join(" ")}] /Count ${pageIds.length} >>`;
+    for(const k in FONTS)body[fontIds[k]]=`<< /Type /Font /Subtype /Type1 /BaseFont /${FONTS[k]} /Encoding /WinAnsiEncoding >>`;
+    const res=`<< /Font << ${Object.keys(FONTS).map(k=>`/${k} ${fontIds[k]} 0 R`).join(" ")} >> /XObject << ${imgIds.map((id,i)=>`/Im${i} ${id} 0 R`).join(" ")} >> >>`;
+    this.pages.forEach((p,i)=>{const P=pageIds[i];
+      body[P.page]=`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 612 792] /Resources ${res} /Contents ${P.content} 0 R${P.links.length?` /Annots [${P.links.map(l=>l+" 0 R").join(" ")}]`:""} >>`;
+      const s=p.ops.join("\n");body[P.content]={dict:`<< /Length ${s.length} >>`,data:s};
+      p.links.forEach((l,j)=>{const u=Array.from(encBytes(l.url)).map(c=>String.fromCharCode(c)).join("").replace(/([\\()])/g,"\\$1");
+        body[P.links[j]]=`<< /Type /Annot /Subtype /Link /Rect [${n2(l.x)} ${n2(792-l.y-l.h)} ${n2(l.x+l.w)} ${n2(792-l.y)}] /Border [0 0 0] /A << /S /URI /URI (${u}) >> >>`})});
+    this.images.forEach((im,i)=>{body[imgIds[i]]={dict:`<< /Type /XObject /Subtype /Image /Width ${im.w} /Height ${im.h} /ColorSpace /${im.comps===1?"DeviceGray":im.comps===4?"DeviceCMYK":"DeviceRGB"} /BitsPerComponent 8 /Filter /DCTDecode${im.comps===4?" /Decode [1 0 1 0 1 0 1 0]":""} /Length ${im.bytes.length} >>`,data:im.bytes}});
+    put("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");
+    for(let id=1;id<=objs.length;id++){offs[id]=len;const b=body[id];put(id+" 0 obj\n");
+      if(typeof b==="string")put(b+"\n"); else {put(b.dict+"\nstream\n");put(b.data);put("\nendstream\n")} put("endobj\n")}
+    const xref=len;put(`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`);for(let id=1;id<=objs.length;id++)put(String(offs[id]).padStart(10,"0")+" 00000 n \n");
+    put(`trailer\n<< /Size ${objs.length+1} /Root ${catalog} 0 R >>\nstartxref\n${xref}\n%%EOF`);
+    const out=new Uint8Array(len);let o=0;chunks.forEach(c=>{out.set(c,o);o+=c.length});return out }
+}
+async function loadJPEG(src){ try{ const r=await fetch(src); if(!r.ok)return null; const bytes=new Uint8Array(await r.arrayBuffer());
+  for(let i=2;i<bytes.length-9;){ if(bytes[i]!==0xFF){i++;continue} const m=bytes[i+1]; const L=(bytes[i+2]<<8)|bytes[i+3];
+    if(m>=0xC0&&m<=0xCF&&m!==0xC4&&m!==0xC8&&m!==0xCC) return {bytes,h:(bytes[i+5]<<8)|bytes[i+6],w:(bytes[i+7]<<8)|bytes[i+8],comps:bytes[i+9]};
+    i+=2+L } return null }catch(e){ return null } }
+
+/* ---------- rich text: **bold**, *italic*, [[purple link text|url]], {{blue link|url}} ---------- */
+function rich(str,base={}){ const runs=[]; const re=/(\*\*[^*]+\*\*|\*[^*]+\*|\[\[[^\]]+\]\]|\{\{[^}]+\}\})/g; let last=0,m; const s=pdfClean(str);
+  const push=(t,o)=>{if(t)runs.push(Object.assign({},base,o,{t}))};
+  while((m=re.exec(s))){ push(s.slice(last,m.index),{}); const tok=m[0];
+    if(tok.startsWith("**"))push(tok.slice(2,-2),{b:true}); else if(tok.startsWith("*"))push(tok.slice(1,-1),{i:true});
+    else { const [t,url]=tok.slice(2,-2).split("|"); push(t,tok.startsWith("[[")?{c:LINKP,u:true,link:url}:{c:BLUE,u:true,link:url}) }
+    last=m.index+tok.length } push(s.slice(last),{}); return runs }
+const fontOf = (fam,r) => fam+(r.b&&r.i?"BI":r.b?"B":r.i?"I":"");
+function wrapRuns(runs,width,size,fam){
+  const lines=[];let line=[],x=0,pend=false;
+  const flush=hard=>{lines.push({items:line,w:x,hard});line=[];x=0};
+  runs.forEach(r=>{const font=fontOf(fam,r), sz=r.size||size, spW=textW(" ",font,sz);
+    r.t.split(/(\s+)/).forEach(piece=>{ if(!piece)return;
+      if(/^\s+$/.test(piece)){ const nl=(piece.match(/\n/g)||[]).length; if(nl){ for(let k=0;k<nl;k++)flush(true); pend=false } else pend=true; return }
+      let word=piece;
+      while(word){ let w=textW(word,font,sz); const sp=pend&&line.length?spW:0;
+        if(x+sp+w>width&&line.length){ flush(false); continue }
+        if(w>width){ let k=word.length; while(k>1&&textW(word.slice(0,k),font,sz)>width-x)k--; const head=word.slice(0,k);
+          line.push({t:head,font,sz,r,sp:0,w:textW(head,font,sz)}); x+=textW(head,font,sz); word=word.slice(k); pend=false; if(word)flush(false); continue }
+        line.push({t:word,font,sz,r,sp,w}); x+=sp+w; word=""; pend=false } }) });
+  if(line.length||!lines.length)flush(true); lines[lines.length-1].hard=true; return lines }
+function drawLine(pdf,ln,x,base,width,justify,defColor){
+  const gaps=ln.items.filter((it,i)=>i&&it.sp).length; const extra=justify&&!ln.hard&&gaps?(width-ln.w)/gaps:0; let cx=x;
+  ln.items.forEach((it,i)=>{ if(i&&it.sp)cx+=it.sp+extra; const col=it.r.c||defColor;
+    pdf.text(it.t,cx,base,it.font,it.sz,col);
+    if(it.r.u){ const ux=(i&&it.sp&&ln.items[i-1].r.u)?cx-it.sp-extra:cx; pdf.line(ux,base+1.4,cx+it.w,base+1.4,col,it.sz/16) }
+    if(it.r.link)pdf.link(cx,base-it.sz,it.w,it.sz*1.25,it.r.link);
+    cx+=it.w }) }
+
+/* ---------- page flow ---------- */
+function makeFlow(pdf){
+  const F={y:72,top:72,bottom:722,L:72,R:540};
+  F.need=h=>{if(F.y+h>F.bottom){pdf.addPage();F.y=F.top}};
+  F.para=(src,o={})=>{const size=o.size||11, lh=o.lh||size*1.32, fam=o.fam||"H", x=F.L+(o.indent||0), w=(o.width||(F.R-F.L))-(o.indent||0);
+    const runs=typeof src==="string"?rich(src):src; const lines=wrapRuns(runs,w,size,fam);
+    lines.forEach((ln,i)=>{F.need(lh); const lx=o.center?(F.L+(F.R-F.L-ln.w)/2):x;
+      if(i===0&&o.bullet){pdf.text(o.bullet,x-18,F.y+size*0.92,"H",size,o.color||BLACK)}
+      drawLine(pdf,ln,lx,F.y+size*0.92,w,o.justify!==false&&!o.center,o.color||BLACK); F.y+=lh}); F.y+=o.after||0 };
+  F.gap=h=>{F.y+=h};
+  F.head=(t,o={})=>{F.y+=o.before??14.5; F.need((o.size||11)*1.4+30); F.para([{t:pdfClean(t),b:true,c:o.color||PURPLE,u:o.u}],{size:o.size||11,lh:(o.size||11)*1.32,justify:false}); F.y+=o.after||0 };
+  return F }
+
+/* ---------- content helpers ---------- */
+const readingKind = r => ({watch:"Watch",film:"Watch",listen:"Listen",article:"Read"}[r.kind]||"Read");
+function readingRuns(r){ const det=r.detail?", "+r.detail:""; return [{t:readingKind(r)+": ",b:true},{t:pdfClean(r.author)+", "},{t:pdfClean(r.title),i:true},{t:pdfClean(det)}] }
+function requiredTexts(full){ const s=student, seen=new Set(), out=[];
+  const addR=r=>{ if(r.kind&&r.kind!=="read"&&r.kind!=="article")return; const k=r.author+"|"+r.title; if(seen.has(k))return; seen.add(k); out.push(r) };
+  FOUNDATION.forEach(w=>w.classes.forEach(c=>c.readings.forEach(addR)));
+  if(full&&s.empire)PERSONAL.forEach(w=>w.classes.forEach(c=>(c.readings[s.empire]||[]).forEach(addR)));
+  return out }
+
+/* ---------- schedule table (columns as in the course syllabus: 72 | 152 | 416 | 536) ---------- */
+const COLX=[72,152,416,536], PAD=12, TLH=14.5, TSZ=11;
+function cellBlock(src,width){ /* returns positioned lines: [{off,h,draw(pdf,x,y)}] */
+  const items=[]; let off=0;
+  src.forEach(part=>{
+    if(part.gap){off+=part.gap;return}
+    if(part.mark){items.push({off,h:0,mark:part.mark});return}
+    const lines=wrapRuns(part.runs,width,TSZ,"T");
+    lines.forEach(ln=>{const o=off;items.push({off:o,h:TLH,draw:(pdf,x,y)=>drawLine(pdf,ln,x,y+o+TSZ*0.92,width,part.justify===true,BLACK)});off+=TLH}) });
+  return {items,height:off} }
+function drawTable(pdf,F,rows){
+  const W1=COLX[2]-COLX[1]-2*PAD, W2=COLX[3]-COLX[2]-2*PAD;
+  const header=()=>{F.need(31+TLH*2);const y=F.y; COLX.slice(0,3).forEach((x,i)=>pdf.rect(x,y,COLX[i+1]-x,31,PURPLE));
+    pdf.text("Topics/Daily Activities",COLX[1]+PAD,y+14,"TB",11,[255,255,255]); pdf.text("Deliverable/Due",COLX[2]+PAD,y+14,"TB",11,[255,255,255]); pdf.text("Dates",COLX[2]+PAD,y+28,"TB",11,[255,255,255]);
+    grid(y,31); F.y+=31};
+  const grid=(y,h)=>{ COLX.forEach(x=>pdf.line(x,y,x,y+h,BLACK,1)); pdf.line(71,y,537,y,BLACK,1); pdf.line(71,y+h,537,y+h,BLACK,1) };
+  header();
+  rows.forEach(row=>{
+    const mid=cellBlock(row.mid,W1), right=cellBlock(row.right||[],W2);
+    /* left column: labels pinned to marks in the middle column */
+    const left=[]; (row.left||[]).forEach(L=>{ const at=L.mark?((mid.items.find(it=>it.mark===L.mark)||{off:0}).off):(L.off||0);
+      L.lines.forEach((t,j)=>left.push({off:at+j*TLH,h:TLH,draw:(pdf,x,y)=>{const o=at+j*TLH;pdf.text(pdfClean(t.t),x,y+o+TSZ*0.92,t.f||"TB",TSZ,PURPLE);if(t.u)pdf.line(x,y+o+TSZ*0.92+1.4,x+textW(pdfClean(t.t),t.f||"TB",TSZ),y+o+TSZ*0.92+1.4,PURPLE,.7)}})) });
+    const all=[...left.map(i=>({...i,col:0})),...mid.items.filter(i=>i.draw).map(i=>({...i,col:1})),...right.items.filter(i=>i.draw).map(i=>({...i,col:2}))];
+    let total=Math.max(mid.height,right.height,left.length?Math.max(...left.map(i=>i.off+i.h)):0)+(row.padB??10);
+    if(row.minH)total=Math.max(total,row.minH);
+    let start=0, padT=2;
+    while(start<total){
+      let avail=F.bottom-F.y-padT;
+      if(avail<TLH*2){pdf.addPage();F.y=F.top;continue}
+      let cut=total;
+      if(total-start>avail){ cut=start+avail; const straddle=all.filter(i=>i.off<cut&&i.off+i.h>cut&&i.off>=start); if(straddle.length)cut=Math.min(...straddle.map(i=>i.off)); if(cut<=start)cut=start+avail }
+      const y0=F.y, h=cut-start+padT;
+      all.filter(i=>i.off>=start&&i.off<cut).forEach(i=>i.draw(pdf,COLX[i.col]+PAD,y0+padT-start));
+      grid(y0,h); F.y=y0+h; start=cut;
+      if(start<total){pdf.addPage();F.y=F.top}
+    } }) }
+const B = t => ({runs:[{t:pdfClean(t),b:true}]});
+const R = t => ({runs:rich(t)});
+const G = h => ({gap:h??TLH});
+function classParts(c,rs,extra){ const p=[{mark:"c"+c.no}];
+  p.push({runs:[{t:pdfClean(CLASS_DATES[c.no-1])+":",b:true},...(c.topic?rich(" "+c.topic):[])]});
+  rs.forEach(r=>{ p.push(G(7)); p.push({runs:readingRuns(r)}); [r.url,r.url2].filter(Boolean).forEach(u=>p.push({runs:[{t:u,c:BLUE,u:true,link:u}]})) });
+  if(extra)p.push(G(7),R(extra)); return p }
+function weekRow(w,classes,right,opts={}){
+  const mid=[B(w.theme),G(TLH)]; classes.forEach((c,i)=>{ if(i)mid.push(G(TLH)); mid.push(...classParts(c,c.rs,c.extra)) });
+  return {left:[{off:0,lines:[{t:"Week "+w.week,f:"TBI"}]},...classes.map(c=>({mark:"c"+c.no,lines:[{t:"Class "+c.no}]}))], mid, right:right.map(t=>t===""?G(TLH):R(t))} }
+const moduleRow = (n,title) => ({left:[{off:0,lines:[{t:"MODULE",u:true},{t:String(n),u:true}]}],mid:[B(title.toUpperCase())],right:[],padB:4});
+function scheduleRowsPDF(full){
+  const s=student, rows=[], due="Readings due before the start of class.";
+  FOUNDATION.forEach(w=>{
+    if(w.week===1)rows.push(moduleRow(1,"How is knowledge made?"));
+    if(w.week===3)rows.push(moduleRow(2,"What is colonialism?"));
+    if(w.week===4)rows.push(moduleRow(3,"The four colonizers"));
+    const right = w.week===1?["Complete the platform up to Weeks 1-7.","","Review the syllabus."]:w.week===7?[due,"","Save your Weeks 1-7 readings on the platform."]:[due];
+    rows.push(weekRow(w,w.classes.map(c=>({no:c.no,topic:c.topic,rs:c.readings})),right)) });
+  rows.push({left:[{off:0,lines:[{t:"Week 8",f:"TBI"},{t:""},{t:"FALL"},{t:"BREAK"}]}],
+    mid:[B("FALL BREAK"),G(TLH),R(`October 9 to 17. Return to the platform with your email and personal code. Choose your region of interest and complete Assessment 1 to unlock Weeks 9-15.`)],
+    right:[R("**Assessment 1 due**"),R(A1_DUE+"."),G(TLH),R("Format: "+a1Format(s)+".")]});
+  if(full&&s.empire){
+    rows.push(moduleRow(4,"Your region of interest: "+empireName(s.empire)));
+    PERSONAL.forEach(w=>rows.push(weekRow(w,w.classes.map(c=>({no:c.no,topic:c.topic,rs:c.readings[s.empire]||[]})),[due])));
+  } else {
+    rows.push(moduleRow(4,"Your region of interest (chosen at Fall break)"));
+    PERSONAL.forEach(w=>rows.push(weekRow(w,w.classes.map(c=>({no:c.no,topic:c.topic,rs:[]})),["Readings are added after you choose your region at Fall break."])));
+  }
+  const d=WEEK15.days.find(x=>x.id===s.presentationDay);
+  const w15={week:15,theme:WEEK15.theme};
+  rows.push(weekRow(w15,WEEK15.days.map(x=>({no:x.no,topic:x.text+" (individual 10-15-minute presentations)."+(d&&d.id===x.id?" **You present in this class.**":""),rs:[]})),
+    ["**Assessment 2:** individual presentation of your findings.","","Format: "+fmtLabel(s.assignments.finalFormat)+"."]));
+  return rows }
+
+/* ---------- the professor's fixed text (dashes removed) ---------- */
+const SYL = {
+  description:"How do we know the things that we know? The goal of this class is to encourage and enable you to critically reflect on the conditions of your learning and the purposes for which you are pursuing it. More specifically, you will learn about colonial knowledge production and its manifestations in the contemporary world. Thus, we will look at education in our postcolonial context, where there is nothing really post about colonialism. We will examine how dominant forms of knowledge production have been and continue to be shaped and influenced by colonialism. To do this, we will explore the history of colonial knowledge production, specifically focusing on the idea of the human as a primary way of understanding our world. Throughout the semester, we will explore topics of education, power, knowledge production, colonialism and humanity through the lens of philosophy, anthropology, history and literature, but also thinking of these various modes of knowledge production as intersecting with and informing each other. Our goal is to get you to think critically about different ways of understanding the world. We also want you to think about how we have gotten to where we are, as well as to equip you with tools for critiquing the world around you, especially your own university, your second home for the next two years.",
+  goals:["Discover how various disciplines in the liberal arts, as intersecting “ways of knowing,” can help us critically examine the world we live in and question our assumptions about it.","Learn about how dominant forms of knowledge production have been and continue to be shaped and influenced by colonialism","Create a space and build conceptual tools to critically reflect on the conditions and goals of our own education","Improve our ability to read, interpret, and engage with complex texts, theories, and ideas","Effectively articulate, support, and discuss our own views, both in writing and in discussion with our peers."],
+  outcomes:"We would like you to read the above objectives and think about what you would like to get out of this class: how would you like to grow, what you would like to learn? The above objectives identify a few outcomes that you can achieve by participating actively in class. But we encourage you to think about your personal goals in the first discussion session and to share them with us.",
+  canvas:"Courses at NU-Q use [[Canvas]] as the learning management system. Canvas allows instructors and students to collaborate and effectively manage course content such as readings and assignments. Canvas is not a replacement for this course syllabus.",
+  late:"LATE/TARDINESS: If you are **late** or leave class for extended periods time, these will culminate in a full absence from class. You will be marked late after **five** minutes. After **10 minutes** late, you will be marked **ABSENT**. **Being late three times counts as one absence.**",
+  gradeScale:"NU-Q uses the following grade point breakdown and grade scale. This is the same for all courses at NU-Q and overall GPAs are determined based on the NU-Q grade point breakdown.",
+  submission:"All assignments should be submitted on Canvas. Please do not e-mail me directly with your assignment. All assignments should be uploaded on Canvas in Microsoft Word document format unless otherwise specified in 12-point font either Times New Roman, Arial, or Cambria with 1-inch margins for the top/bottom and left/right margins and must include your: Full Name, Title, Date, Page Numbers.\nCitations: I will accept any citation style, but you must include page numbers and be consistent. You must include a works cited page.\nLATE SUBMISSION: Assignments that are submitted late will be deducted by 5% for each 1-24-hours it is late. For one day from 85% to 80%, within the next 24-hours from 80% to 75% and so on.",
+  contact:"I check e-mails Sunday to Thursday, 9AM-5PM and will respond to your e-mails within 48 business hours. If I don't respond within two business days, please do follow-up. If your request is urgent, please come to my office hours on Monday/Wednesdays and speak to me in person.",
+  appeal:"If you are dissatisfied with your grade on one of your assignments and would like to appeal, you must e-mail me with a one-page written justification for why you think you deserve a different grade within 72 hours. Please be aware that if I am to re-grade your work it may result in either a higher or lower grade.",
+  genai:"Throughout the semester, we will be reflecting on the politics of knowledge production. This includes thinking about the host of services which are popularly grouped under the term “generative artificial intelligence,” but more specifically, interfaces like Chat GPT, Claude, Gemini, and others. As we will learn, these tools are embedded in wider systems of extractivism and exploitation that are inseparable from colonial histories. Using them to generate content for your projects will not only make our assessment of your learning difficult, but it will perpetuate the dominant logics that we are hoping to challenge and question in a course about how we know what we know. We therefore ask you to be mindful of exactly what your course assignments are asking of you. If we feel that there is a disconnect between your assignments or that you are unable to articulate the reasoning behind your work, this may affect your standing in the class. Further, as with any kind of plagiarism, if we find that there is sufficient evidence that you have submitted work that is not your own, this will give grounds to report your work to the Academic Integrity committee.",
+  tech:"This is a no-tech course, meaning that you will not be allowed to use your laptops or mobile phones during class. Think of this as a short period of time per week where you are liberated from being tethered to your devices and allowed to approach course discussions in a more immersed manner. We realize that this may be a different approach than other courses take, and that NU-Q is a media-oriented institution, and this is precisely why we think it is important to approach learning in different ways across your courses. If you have an accessibility-related reason that you will need tech-support, please follow the appropriate channels so that we receive a formal request from the administration."
+};
+const NU_POLICIES = [
+  ["Academic Integrity Policy",[
+    "Students enrolled in Northwestern courses are required to comply with [[Northwestern's academic integrity policy]]. All papers submitted for credit in this course must be submitted electronically unless otherwise instructed by the professor. Your written work may be tested for plagiarized content. Any form of cheating, including improper use of content generated by artificial intelligence, constitutes a violation of Northwestern's academic integrity policy.",
+    "To download Academic Integrity: A Basic Guide go to [[https://www.northwestern.edu/provost/policies-procedures/academic-integrity/index.html|https://www.northwestern.edu/provost/policies-procedures/academic-integrity/index.html]]",
+    "Students are expected to comply with all University regulations regarding academic integrity. If you are in doubt about what constitutes academic dishonesty, speak to the instructor before the assignment is due and/or examine the University website. Academic dishonesty includes but is not limited to cheating on an exam (e.g., copying others' answers, providing information to others, using a crib sheet) or plagiarism of a paper (e.g., taking material from readings without citation, copying another student's paper). Failure to maintain academic integrity on an assignment will result in a loss of credit for that assignment, at a minimum. Other sanctions may also apply, including academic probation or suspension. The guidelines for determining academic dishonesty and procedures in a suspected incident of academic dishonesty are detailed on the website.",
+    "For more information about academic integrity at NU-Q, please see the [[Northwestern University in Qatar Academic Integrity Policy and Procedures]]."]],
+  ["Generative AI (GenAI) and Academic Integrity Policy",[
+    "Generative Artificial Intelligence (Gen AI) refers to artificial intelligence systems that generate new content by identifying and mimicking patterns from the data sets on which they were trained. The [[Generative Artificial Intelligence Policy for Teaching and Coursework]] applies to all forms of generative AI tools, including but not limited to text generators (such as ChatGPT), image, video, or sound creators (such as Dall-E), and code assistants.",
+    "Instructors will determine the use of generative AI to produce, derive, or assist in creating any materials or content for coursework. Instructors retain the discretion to permit the use of generative AI in their courses to any extent they deem appropriate for achieving the learning objectives. When permitted, any text, image, or other content created using generative AI must be properly disclosed and cited in the submitted work. Unauthorized use of generative AI in coursework, or failure to properly disclose and cite its use when permitted, is considered a violation of the [[Northwestern Qatar Academic Integrity Policy]].",
+    "In particular, it is the student's responsibility to understand the guidelines set by instructors around the use of generative artificial intelligence (GenAI). Such guidelines may vary considerably from course to course and even across assignments within a single course. When students have a question regarding the acceptable use of GenAI, they are expected to seek clarification from the instructor. Students may find these additional resources helpful:",
+    {bullet:"A [[guide from the Northwestern Libraries]] about appropriate ways to cite Gen AI."},
+    "Tips for using GenAI as a learning tool from [[Academic Support and Learning Advancement]] and [[Artificial Intelligence at Northwestern]]."]],
+  ["Accessibility: Accessible NU-Q",[
+    "Northwestern University Qatar and AccessibleNU-Q are committed to providing a supportive environment for all students with disabilities who attend the University. AccessibleNU-Q works to provide students with disabilities a learning environment that affords them full participation, equal access, and reasonable accommodation. Any student requesting accommodations related to a disability or other condition is required to register with [[AccessibleNU-Q]].",
+    "Should you anticipate or experience disability-related barriers in the academic setting, please contact [[AccessibleNU-Q]] to move forward with the university's established accommodation process. If you already have established accommodations with [[AccessibleNU-Q]], please let your instructor know as soon as possible, preferably within the first two weeks of the class, so we they can work with you to implement your disability accommodations. Disability information, including academic accommodations, is confidential under the Family Educational Rights and Privacy Act. For more information about accommodations and the accommodation process, please visit the [[AccessibleNU-Q website]]. Further information about Northwestern University in Qatar academic policies and degree requirements can be found in the [[NU-Q Undergraduate Catalog]]."]],
+  ["Course Details Subject to Change",[
+    "Please note that the specifics of a course syllabus are subject to change in the case of unforeseen circumstances. Instructors will notify students of any changes as soon as possible. Students will be responsible for abiding by the changes."]],
+  ["Discrimination and Sexual Harassment",[
+    {times:true,t:"Northwestern University does not permit discrimination or harassment on the basis of protected characteristics. View Northwestern's [[non-discrimination statement]] and [[Title IX statement]]. If students have concerns, they may [[submit a report]] or contact the Office of Civil Rights and Title IX Compliance (OCR) at [[ocr@northwestern.edu|mailto:ocr@northwestern.edu]]. All University employees (including student employees) and graduate students with teaching or supervisory authority are [[required to report]] all allegations of sexual misconduct (including sexual assault, sexual exploitation, dating violence, domestic violence, stalking, and sexual harassment), discrimination based on a protected category, and harassment based on a protected category of which they become aware in the scope of their work for the University to the Office of Civil Rights and Title IX Compliance unless they are identified as a confidential resource. Read more about the University's discrimination, harassment and sexual misconduct policies and resources on the [[Office of Civil Rights and Title IX Compliance website]]."}]],
+  ["Exceptions to Class Modality",[
+    "Class sessions for this course will occur in person. Individual students will not be granted permission to attend remotely except as the result of an Americans with Disabilities Act (ADA) accommodation as determined by [[AccessibleNU-Q]]. Should public health recommendations prevent in-person classes from being held on a given day, the instructor or the university will notify students."]],
+  ["Guidance on Class Recordings",[
+    "Instructors will inform students if they will record class sessions for educational purposes. Your instructor will communicate how members of the class can access the recordings. Portions of the course containing images, questions or commentary/discussion by students will be edited out of any recordings saved beyond the current term."]],
+  ["Prohibition of Recording of Class Sessions by Students",[
+    "Unauthorized student recording of classroom or other academic activities (including advising sessions or office hours) is prohibited. Unauthorized recording is unethical and may also be a violation of University policy and state law. Students requesting the use of assistive technology as an accommodation should contact [[AccessibleNU-Q]]. Unauthorized use of classroom recordings, including distributing or posting them, is also prohibited. Under the University's [[Copyright Policy]], faculty own the copyright to instructional materials, including those resources created specifically for the purposes of instruction, such as syllabi, lectures and lecture notes, and presentations. Students cannot copy, reproduce, display, or distribute these materials. Students who engage in unauthorized recording, unauthorized use of a recording, or unauthorized distribution of instructional materials will be referred to the appropriate University office for follow-up and potential discipline."]],
+  ["Religious Observance Statement",[
+    "Northwestern is committed to fostering an academic community respectful of and welcoming to persons of differing backgrounds. To that end, the [[policy on academic accommodations for religious holidays]] stipulates that students will not be penalized for class absences to observe religious holidays. Students for whom observance of a religious holiday conflicts with a class meeting, exam, or assignment deadline, should consult with their instructor by the end of the second week of the semester."]],
+  ["Support for Wellness and Mental Health",[
+    "Northwestern University is committed to supporting the wellness of our students. Student Experience has multiple resources to support student wellness and mental health. If you are feeling distressed or overwhelmed, please reach out for help. Students can access confidential resources through the NU-Q's [[Counseling and Wellness]]."]]];
+
+/* ---------- build the whole syllabus ---------- */
+async function buildSyllabusPDF(full){
+  const s=student, pdf=new MiniPDF(), F=makeFlow(pdf), ai=s.policies.aiUse==="yes";
+  const [campus,scale,support]=await Promise.all(["img/nuq-campus.jpg","img/grade-scale.jpg","img/support.jpg"].map(loadJPEG));
+  /* page 1: photo + title, as in the course syllabus */
+  if(campus)pdf.image(campus,125,74,362,241);
+  F.y=332; F.para([{t:"WAYS OF KNOWING",b:true}],{size:18,lh:22,center:true});
+  F.para([{t:pdfClean(`Decolonized syllabus for ${s.firstName} ${s.lastName}`)+(full&&s.empire?" | Region of interest: "+empireName(s.empire):" | Weeks 1-7")}],{size:10,lh:14,center:true,color:PURPLE});
+  F.y=370;
+  F.head("Course Information",{before:0});
+  const L=(k,v,o={})=>F.para([{t:k+" ",b:true},...(typeof v==="string"?rich(v):v)],{lh:13,justify:false,...o});
+  L("Course Number and Title:","INTERDIS 203-0"); F.para("Ways of Knowing",{lh:13}); F.gap(13);
+  L("Term / Day / Time:","FALL 2026");
+  F.para([{t:"Sec 72: MW 1:30 PM - 3:10 PM",c:SECGREY}],{size:12,lh:15}); F.para([{t:"Sec 73: MW 3:20 PM - 5:00 PM",c:SECGREY}],{size:12,lh:15}); F.gap(11);
+  L("Location:","Classroom # 1-244"); F.gap(12);
+  L("Instructor Name:","Heather Jaber"); L("Office:","Office #2-249"); L("Office Hours:","Sundays, 2:00 - 4:00 PM");
+  L("Contact Info:",[{t:"heather.jaber@northwestern.edu",c:[0,0,255],u:true,link:"mailto:heather.jaber@northwestern.edu"}]);
+  F.head("Course Description",{before:26}); F.para(SYL.description);
+  F.head("Your Personalized Syllabus");
+  F.para(full&&s.empire
+    ?`This copy of the syllabus is personalized for you. Weeks 1-7 are the foundation that every student reads. At Fall break you chose to study the **${empireName(s.empire)}**, so your readings for Weeks 9-14 come from that region of interest, while the weekly themes are shared by the whole class. In Week 15 you present your findings.`
+    :"This copy of the syllabus is personalized for you. It covers everything you will read and do until Fall break, with every class date. Weeks 1-7 are the foundation that every student reads. During Fall break you will return to the platform with your email and personal code, choose your region of interest and complete Assessment 1. Your readings for Weeks 9-15 are added after that.");
+  F.gap(4);
+  const choice=(k,v)=>F.para([{t:k+" ",b:true},...rich(v)],{justify:false,lh:14.5});
+  choice("Region of interest:",full&&s.empire?empireName(s.empire):"chosen during Fall break (Week 8)");
+  choice("Generative AI:",ai?"you said you will use AI, so you will not submit any written assessment.":"you said you will not use AI.");
+  choice("Assessment 1 format:",a1Format(s)); choice("Assessment 2 format:",fmtLabel(s.assignments.finalFormat));
+  if(full&&s.presentationDay){const d=WEEK15.days.find(x=>x.id===s.presentationDay);if(d)choice("Week 15 presentation:",`${d.label}, ${CLASS_DATES[d.no-1]}`)}
+  F.head("Course Learning Goals"); F.para("This course aims to:");
+  SYL.goals.forEach(g=>F.para(g,{indent:36,bullet:"•",lh:15}));
+  F.head("Course Learning Outcomes"); F.para(SYL.outcomes);
+  F.head("Hardware/Software Required");
+  F.para("**IN CLASS: Notebook for notes.** Notebooks, pen, and paper only unless specified!\n**NO TECH** is permitted in class, unless specified. That means no phones, no laptops, no tablets.\n**AT HOME/ OUTSIDE CLASS:** Laptop to access Canvas and upload assignments.",{justify:false});
+  F.head("Required Texts and Supplementary Materials"); F.gap(4);
+  requiredTexts(full).forEach(r=>F.para([{t:pdfClean(r.author)+", "},{t:pdfClean(r.title),i:true}],{justify:false,after:7.5}));
+  if(!(full&&s.empire))F.para("*Your readings for Weeks 9-14 are added after you choose your region of interest during Fall break.*",{justify:false});
+  F.head("Canvas and Course Technology Requirements"); F.para(SYL.canvas);
+  /* assessments */
+  F.head("Assessments");
+  F.para(`Attendance: at least ${MIN_SESSIONS} of ${TOTAL_SESSIONS} classes`,{justify:false,lh:14.5});
+  F.para("Assessment 1: Why this region?, marked Completed or Not Completed",{justify:false,lh:14.5});
+  F.para("Assessment 2: Presenting your findings, marked Completed or Not Completed",{justify:false,lh:14.5});
+  const num=(n,t)=>{F.y+=14.5;F.need(40);pdf.text(n+".",108,F.y+10.1,"HB",11);F.para([{t,b:true}],{indent:54,justify:false});F.y+=10};
+  num(1,"Attendance");
+  F.para(`**Attendance is mandatory for the course. It will be recorded at the start of each class.** This semester has ${TOTAL_SESSIONS} class sessions, on Mondays and Wednesdays. To complete the course successfully, you must attend at least half of them: ${MIN_SESSIONS} classes. You are expected to be thoroughly familiar with the readings and/or supplementary materials for each week and to participate actively in discussions. Active engagement is the bedrock of a successful class. Assigned readings/multimodal materials are indicated in the syllabus for each meeting. It is the student's responsibility to complete the required readings on schedule so as to participate fruitfully in discussions.`); F.gap(10);
+  F.para(SYL.late);
+  num(2,"Assessment 1: Why this region?");
+  F.para(`**Due:** ${A1_DUE}, at the end of Fall break.`,{justify:false});
+  F.para(`**Your format:** ${a1Format(s)}.`,{justify:false}); F.gap(8);
+  F.para(A1_PROMPT); F.gap(8);
+  F.para(ai?`Since you said you will use AI, there is a high risk that AI would write your essay for you. Your assessment is therefore personalized: you will not submit a written format. Instead, you will give an oral presentation to ${PROFESSOR}.`
+          :"Since you said you will not use AI, you will write this assessment as an essay.");
+  num(3,"Assessment 2: Presenting your findings");
+  F.para("**Due:** Week 15, during your individual presentation in Class 27 or Class 28.",{justify:false});
+  F.para(`**Your format:** ${fmtLabel(s.assignments.finalFormat)}.`,{justify:false}); F.gap(8);
+  F.para(A2_PROMPT);
+  if(ai){F.gap(8);F.para("Since you said you will use AI, a research paper is not available to you: you will present your findings through an oral presentation or a multimodal project.")}
+  F.gap(14.5);
+  F.para("**Please note:** All written assessments should be submitted on Canvas in Microsoft Word document format and must include your name, title, date, and page numbers.");
+  F.head("NU-Q Grade Point Breakdown and Grade Scale"); F.para(SYL.gradeScale);
+  if(scale){F.need(118);pdf.image(scale,74,F.y+6,113,110);F.y+=124}
+  F.head("Assessment Submission",{before:6}); F.para(SYL.submission);
+  F.head("Additional Policies");
+  F.para("**Contact Policy**",{justify:false}); F.para(SYL.contact); F.gap(14.5);
+  F.para("**Grade Appeal Policy**",{justify:false}); F.para(SYL.appeal); F.gap(14.5);
+  F.para("**GenAI Policy**",{justify:false});
+  F.para(ai?`You said you will use GenAI in this course. Since there is a high risk that GenAI would write your work for you, your assessments are personalized and you will not submit any written assessment: Assessment 1 is an oral presentation to ${PROFESSOR}, and Assessment 2 is an oral presentation or a multimodal project. You may still not use GenAI to write your responses or ANY written work.`
+          :"You said you will not use GenAI in this course. You may not use GenAI to write your essays, responses, or ANY written assignments.");
+  F.para(SYL.genai); F.gap(14.5);
+  F.para("**Tech Policy**",{justify:false}); F.para(SYL.tech); F.gap(14.5);
+  F.para("**Please note:** This syllabus is subject to change. Check Canvas regularly for changes.",{justify:false});
+  F.head("Course Schedule: A Weekly Breakdown",{after:16});
+  drawTable(pdf,F,scheduleRowsPDF(full));
+  /* Northwestern University Policies (Arial 16 / 14 / 12, as in the course syllabus) */
+  F.y+=24; F.head("Northwestern University Policies",{size:16,u:true,before:0,after:8});
+  NU_POLICIES.forEach(([h,paras])=>{ F.head(h,{size:14,u:true,before:16,after:10});
+    paras.forEach((p,i)=>{ if(i)F.gap(13);
+      if(typeof p==="string")F.para(p,{size:12,lh:14,color:POLGREY});
+      else if(p.bullet)F.para(p.bullet,{size:12,lh:14,indent:36,bullet:"•",color:POLGREY});
+      else F.para(p.t,{size:12,lh:13.8,fam:"T",color:[51,46,46]}) }) });
+  F.head("NU-Q Academic Support Resources and Learning Advancement",{size:14,u:true,before:22,after:10});
+  if(support){F.need(305);pdf.image(support,74,F.y,451,301);F.y+=305}
+  return pdf.output() }
+
+async function downloadPDF(full){
+  let bytes; try{ toast("Preparing your syllabus…"); bytes=await buildSyllabusPDF(full) }catch(e){ console.error(e); toast("The PDF could not be created. Please try again."); return }
+  const s=student, name=`ways-of-knowing-syllabus-${full?"full":"weeks-1-7"}-${(s.lastName||"student").normalize("NFD").replace(/[^\w\s-]/g,"").trim().toLowerCase().replace(/\s+/g,"-")}.pdf`;
+  if(full)student.fullPdfAt=nowISO(); else student.partPdfAt=nowISO(); save();
+  if(DL){ try{ await DL.save({filename:name,data:bytes.buffer}); toast("PDF saved.") }catch(e){ if(e&&e.code!=="declined")toast("The PDF could not be saved here.") } return }
+  try{ const url=URL.createObjectURL(new Blob([bytes],{type:"application/pdf"})); const a=document.createElement("a"); a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),4000) }catch(e){ toast("The PDF could not be saved here.") } }
+
+/* =====================================================================
+   RESET
+   ===================================================================== */
+const RESETS = {
+  1:()=>{const keep={id:student.id,createdAt:student.createdAt,policies:student.policies,foundation:student.foundation,assignments:student.assignments,empire:student.empire,personalAck:student.personalAck,presentationDay:student.presentationDay,progress:student.progress};
+         student=merge(newStudent(),keep); state.codeConfirm=""; state.tab="demo"},
+  2:()=>{student.policies.attendanceAgreed=false;student.policies.attendanceAgreedAt=null},
+  5:()=>{student.policies.noTechAcknowledged=false;student.policies.noTechAcknowledgedAt=null},
+  6:()=>{Object.assign(student.assignments,{finalFormat:"",acknowledged:false,acknowledgedAt:null})},
+  7:()=>{student.foundation={acknowledged:false,acknowledgedAt:null}},
+  8:()=>{student.empire="";student.empireChosenAt=null},
+  9:()=>{student.personalAck=false;student.personalAckAt=null}};
+function openReset(){const n=state.currentStep;if(!RESETS[n])return;
+  $("#mText").textContent = n===1?"All your profile answers will be cleared.":"Your answer on this step will be cleared.";
+  $("#modal").hidden=false; $('#modal [data-act="modal-cancel"]').focus()}
+function doReset(){const n=state.currentStep;RESETS[n]();state.errors={};
+  student.progress.lastCompletedStep=Math.min(student.progress.lastCompletedStep,n-1);
+  $("#modal").hidden=true; if(student.email)save(); render(); toast("Step cleared.") }
+
+/* =====================================================================
+   EVENTS
+   ===================================================================== */
+function clearErr(id){if(!id||!state.errors[id])return;delete state.errors[id];const e=$("#err-"+id);if(e)e.hidden=true;const r=$(`[data-fid="${id}"]`);if(r)r.classList.remove("has-err");if(!Object.keys(state.errors).length)navMsg("")}
+function refreshProfile(){drawProfilePanel();drawProfileCard()}
+const ACTIONS = {
+  start(){ if(REMOTE&&REMOTE.email){state.showResume=true;state.resumeMsg="You already have a saved journey. Enter your code to continue.";renderStep0();$("#rCode").focus();return} go(1) },
+  "toggle-resume"(){state.showResume=!state.showResume;state.resumeMsg="";$("#resumeForm").hidden=!state.showResume;if(state.showResume)($("#rEmail").value?$("#rCode"):$("#rEmail")).focus()},
+  goto(b,p,v){const n=+v; if(n>maxReachable())return; go(n)},
+  tab(b,p,v){ if(v==="acad"&&state.tab==="demo"){const E=validate("demo");if(Object.keys(E).length){showErrors(E);navMsg("Complete Demographics first.");return}}
+    state.tab=v; state.errors={}; refreshProfile(); setProfileNav()},
+  seg(b,p,v){setPath(student,p,v); clearErr(FIELD_BY_PATH[p]); refreshProfile()},
+  chip(b,p,v){let a=(getPath(student,p)||[]).slice();const f=FIELD[FIELD_BY_PATH[p]];const i=a.indexOf(v);
+    if(i>=0)a.splice(i,1); else { const ex=[].concat(f.exclusive||[]); a = ex.includes(v)?[]:a.filter(x=>!ex.includes(x)); if(f.max&&a.length>=f.max){navMsg("You can choose up to "+f.max+".");return} a.push(v) }
+    setPath(student,p,a); clearErr(f.id); refreshProfile()},
+  addOther(b,p){const inp=b.parentElement.querySelector("input");const key=inp.dataset.other;const v=inp.value.trim().replace(/\s+/g," ").slice(0,40);if(!v){inp.focus();return}
+    const f=FIELD[key];let a=(getPath(student,p)||[]).slice();{const ex=[].concat(f.exclusive||[]);a=a.filter(x=>!ex.includes(x))}if(!a.some(x=>x.toLowerCase()===v.toLowerCase()))a.push(v);setPath(student,p,a);clearErr(key);refreshProfile();
+    const ni=$(`[data-other="${key}"]`);if(ni)ni.focus()},
+  "combo-add"(b,p,v){const f=FIELD[FIELD_BY_PATH[p]];const a=(getPath(student,p)||[]).slice();if(!a.includes(v)&&a.length<f.max)a.push(v);setPath(student,p,a);clearErr(f.id);refreshProfile();
+    const ni=$(`[data-combo="${f.id}"]`);if(ni)ni.focus()},
+  "combo-remove"(b,p,v){setPath(student,p,(getPath(student,p)||[]).filter(x=>x!==v));refreshProfile()},
+  agree(){student.policies.attendanceAgreed=true;student.policies.attendanceAgreedAt=nowISO();$("#agreeBox").innerHTML=`<div class="agreed">${ic("check",20,2.4)}<span>Agreed on ${esc(fmtDate(student.policies.attendanceAgreedAt))}</span></div>`;navMsg("");$("#nextBtn").classList.remove("dim")},
+  ai(b,p,v){ if(aiLocked())return; Object.assign(student.policies,{aiUse:v,essayAllowed:v==="no"}); student.assignments.assignment1Format=v==="no"?"essay":"oral"; if(v==="yes"&&student.assignments.finalFormat==="paper")student.assignments.finalFormat=""; renderStep4();$("#stage").scrollTop=$("#stage").scrollHeight},
+  "ai-ok"(){lockAI()},
+  empire(b,p,v){ if(student.empire!==v){student.empire=v;student.empireChosenAt=nowISO();student.personalAck=false} const t=$("#stage").scrollTop; renderFallBreak(); $("#stage").scrollTop=t; const t2=$("#task2"); if(t2)setTimeout(()=>t2.scrollIntoView({block:"start",behavior:"smooth"}),120)},
+  present(b,p,v){student.presentationDay=v;const t=$("#stage").scrollTop;renderWeek15();$("#stage").scrollTop=t;navMsg("")},
+  fmt(b,p,v){student.assignments.finalFormat=v;const t=$("#stage").scrollTop;renderAssessments();$("#stage").scrollTop=t;navMsg("")},
+  pdf(b,p,v){downloadPDF(v==="full")},
+  "modal-cancel"(){$("#modal").hidden=true},
+  "modal-ok"(){doReset()}
+};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b.disabled)return;const A=ACTIONS[b.dataset.act];if(A){e.preventDefault();A(b,b.dataset.path,b.dataset.val,e)}});
+document.addEventListener("mousedown",e=>{if(e.target.closest(".opt"))e.preventDefault()});
+document.addEventListener("input",e=>{const el=e.target;
+  if(el.dataset.combo){comboFilter(el);return}
+  if(el.dataset.cfilter){state.cfilter=el.value;const q=norm(el.value.trim());$$(".courses .cgroup").forEach(g=>{let any=0;$$(".chip",g).forEach(c=>{const ok=!q||norm(c.textContent).includes(q)||c.classList.contains("on");c.hidden=!ok;if(ok)any++});g.hidden=!any&&!!q});return}
+  if(el.dataset.kind==="code"){const d=el.value.replace(/\D/g,"").slice(0,4);if(d!==el.value)el.value=d}
+  if(el.dataset.local){state[el.dataset.local]=el.value;clearErr("personalCode");return}
+  const p=el.dataset.path;if(!p)return;
+  setPath(student,p,el.value);
+  $$(`[data-path="${p}"]`).forEach(o=>{if(o!==el&&o.tagName==="INPUT")o.value=el.value});
+  clearErr(FIELD_BY_PATH[p]);
+  if(el.tagName==="SELECT"){refreshProfile();return}
+  if(state.currentStep===1)drawProfileCard()});
+document.addEventListener("change",e=>{const el=e.target;
+  if(["notech","fdAck","asAck","paAck"].includes(el.id)){ const errEl=$({notech:"#ntErr",fdAck:"#fdErr",asAck:"#asErr",paAck:"#paErr"}[el.id]); if(el.checked){errEl.hidden=true;navMsg("");if(el.id!=="asAck"||student.assignments.finalFormat)$("#nextBtn").classList.remove("dim")}else $("#nextBtn").classList.add("dim") }
+  if(el.dataset.path==="email"&&el.value&&!EMAIL_RE.test(el.value.trim())){state.errors.email="Use an address ending in @u.northwestern.edu or @northwestern.edu.";const r=$('[data-fid="email"]');if(r){r.classList.add("has-err");const er=$("#err-email");er.textContent=state.errors.email;er.hidden=false}}});
+document.addEventListener("keydown",e=>{const el=e.target;
+  if(e.key==="Escape"){if(!$("#modal").hidden){$("#modal").hidden=true;return}const l=el.dataset&&el.dataset.combo&&$("#cl-"+el.dataset.combo);if(l){l.hidden=true;el.setAttribute("aria-expanded","false")}}
+  if(e.key!=="Enter")return;
+  if(el.dataset&&el.dataset.other){e.preventDefault();el.parentElement.querySelector("[data-act=addOther]").click()}
+  if(el.dataset&&el.dataset.combo){e.preventDefault();const first=$(`#cl-${el.dataset.combo} .opt[data-val]`);if(first)first.click()}});
+document.addEventListener("focusin",e=>{if(e.target.dataset&&e.target.dataset.combo)comboFilter(e.target)});
+document.addEventListener("focusout",e=>{const el=e.target;if(el.dataset&&el.dataset.combo){setTimeout(()=>{const l=$("#cl-"+el.dataset.combo);if(l&&document.activeElement!==el){l.hidden=true;el.setAttribute("aria-expanded","false")}},120)}});
+function comboFilter(inp){const f=FIELD[inp.dataset.combo];const q=norm(inp.value);const sel=getPath(student,f.path)||[];const l=$("#cl-"+f.id);
+  const m=f.options.filter(o=>!sel.includes(o)&&(!q||norm(o).includes(q))).sort((a,b)=>(norm(a).startsWith(q)?0:1)-(norm(b).startsWith(q)?0:1)).slice(0,q?10:8);
+  l.innerHTML=m.length?m.map((o,i)=>`<button type="button" role="option" class="opt ${i===0&&q?"hl":""}" data-act="combo-add" data-path="${f.path}" data-val="${esc(o)}">${esc(o)}</button>`).join(""):`<div class="opt none">No match</div>`;
+  l.hidden=false;inp.setAttribute("aria-expanded","true")}
+$("#nextBtn").addEventListener("click",()=>{if(NAV.onNext)NAV.onNext()});
+$("#backBtn").addEventListener("click",()=>{const n=state.currentStep; if(n===1&&state.tab==="acad"){state.tab="demo";state.errors={};refreshProfile();setProfileNav();return} if(n>0)go(n-1)});
+$("#resetBtn").addEventListener("click",openReset);
+
+/* =====================================================================
+   ADMIN (#admin)
+   ===================================================================== */
+const ADMIN_COLS=[["name","Name"],["email","Email"],["gender","Gender"],["nationality","Nationality"],["major","Major"],["ai","AI use"],["notech","No-tech"],["focus","Interest"],["final","Assessment 2"],["day","Week 15"],["step","Last step"],["updatedAt","Updated"]];
+function adminRow(s){const d=s.demographics||{},a=s.academic||{},po=s.policies||{};return{name:`${s.firstName||""} ${s.lastName||""}`.trim()||"(no name)",email:s.email||"",gender:d.gender||"",nationality:list(d.nationality),major:majorText(a)||"",
+  ai:po.aiUse==="yes"?"Yes":po.aiUse==="no"?"No":"",notech:po.noTechAcknowledged?"✓":"",focus:empireName(s.empire),final:fmtLabel((s.assignments||{}).finalFormat),day:(WEEK15.days.find(d=>d.id===s.presentationDay)||{}).label||"",step:(s.progress||{}).lastCompletedStep||0,updatedAt:s.updatedAt||"",_raw:s}}
+function renderAdmin(){
+  $("#app").style.display="none"; const v=$("#adminView"); v.hidden=false;
+  if(!state.admin.ok){v.innerHTML=`<form class="gate glass" id="gate"><h2>Professor Heather Jaber</h2><p>Enter your password to see every student's answers.</p>
+    <input class="inp" type="password" id="pw" placeholder="Password" aria-label="Password" autocomplete="current-password"><p class="err" id="pwErr" hidden>That password is not right.</p>
+    <button class="bigbtn" type="submit" style="margin-top:12px">Open records</button></form>`;
+    $("#gate").addEventListener("submit",e=>{e.preventDefault();if($("#pw").value===ADMIN_PASSWORD){state.admin.ok=true;renderAdmin()}else{$("#pwErr").hidden=false}});$("#pw").focus();return}
+  v.innerHTML=`<div class="adm-head"><div><h1>Ways of Knowing · Students</h1><p id="admSub">Loading records…</p></div>
+    <div class="adm-tools"><input class="inp sm" id="admQ" placeholder="Search name or email" value="${esc(state.admin.q)}" aria-label="Search">
+    <button class="btn" type="button" id="admRefresh">Refresh</button><button class="next" type="button" id="admXlsx" style="min-width:0;min-height:46px">${ic("download",18,2.2)} Download Excel</button>
+    <button class="btn" type="button" id="admCsv">${ic("copy",18,2)} Copy CSV</button></div></div>
+    <div id="admNote"></div><div style="overflow-x:auto" class="glass"><table class="tbl"><thead><tr>${ADMIN_COLS.map(([k,l])=>`<th data-k="${k}">${l}${state.admin.sort===k?(state.admin.dir>0?" ↑":" ↓"):""}</th>`).join("")}</tr></thead><tbody id="admBody"></tbody></table></div>`;
+  $("#admQ").addEventListener("input",e=>{state.admin.q=e.target.value;drawAdminRows()});
+  $("#admRefresh").addEventListener("click",loadAdmin); $("#admXlsx").addEventListener("click",exportXlsx); $("#admCsv").addEventListener("click",copyCsv);
+  $$("th",v).forEach(th=>th.addEventListener("click",()=>{const k=th.dataset.k;state.admin.dir=state.admin.sort===k?-state.admin.dir:1;state.admin.sort=k;renderAdmin()}));
+  loadAdmin() }
+async function loadAdmin(){
+  let rows=[], note="";
+  if(DB){ try{const snap=await DB.collection("students").get(); rows=snap.docs.map(d=>d.data()).filter(Boolean);
+      const canAll = USER ? await USER.canEdit().catch(()=>null) : null;
+      if(canAll===false) note="You are not an Editor of this page, so you can only see your own record. Ask the owner for Editor access.";
+    }catch(e){note="The class database could not be read. Showing records saved on this device."; rows=Object.values(localAll())} }
+  else { rows=Object.values(localAll()); note= remoteChecked?"The class database is not available in this view. Showing records saved on this device only.":"Connecting to the class database…" }
+  state.admin.rows=rows.map(adminRow); if(!$("#admNote"))return; $("#admNote").innerHTML=note?`<div class="admnote">${esc(note)}</div>`:"";
+  $("#admSub").textContent=`${rows.length} student${rows.length===1?"":"s"}`; drawAdminRows() }
+function drawAdminRows(){const q=norm(state.admin.q),k=state.admin.sort,d=state.admin.dir;
+  const rows=state.admin.rows.filter(r=>!q||norm(r.name+" "+r.email).includes(q)).sort((a,b)=>(a[k]>b[k]?1:a[k]<b[k]?-1:0)*d);
+  $("#admBody").innerHTML=rows.length?rows.map(r=>`<tr>${ADMIN_COLS.map(([c])=>`<td class="${c==="step"?"num":""}">${esc(c==="updatedAt"?fmtDate(r[c]):r[c])}</td>`).join("")}</tr>`).join(""):`<tr><td colspan="${ADMIN_COLS.length}" class="empty-adm">No students yet. Records appear here as students complete steps.</td></tr>`}
+function flat(s){const d=s.demographics||{},a=s.academic||{},po=s.policies||{},f=s.foundation||{},as=s.assignments||{};
+  return {"ID":s.id,"Created":s.createdAt,"Updated":s.updatedAt,"First name":s.firstName,"Last name":s.lastName,"Email":s.email,
+    "Gender":d.gender,"Nationality":list(d.nationality),"Languages":list(d.languagesSpoken),
+    "Major":majorText(a),"Minor":list(minorsOf(a)),"Related courses":list(a.relatedCourses),
+    "Attendance agreed":po.attendanceAgreed?"✓":"","Attendance agreed at":po.attendanceAgreedAt||"","Hidden cost seen at":po.hiddenCostSeenAt||"",
+    "AI use":po.aiUse||"","No-tech acknowledged":po.noTechAcknowledged?"✓":"","No-tech at":po.noTechAcknowledgedAt||"",
+    "Assessment 1 format":po.aiUse?a1Format(s):"","Assessment 2 format":fmtLabel(as.finalFormat),"Assessment policy acknowledged":as.acknowledged?"✓":"",
+    "Weeks 1–7 readings acknowledged":f.acknowledged?"✓":"","Weeks 1–7 PDF downloaded":s.partPdfAt||"",
+    "Region of interest":empireName(s.empire),"Region chosen at":s.empireChosenAt||"","Weeks 9–14 readings acknowledged":s.personalAck?"✓":"","Full PDF downloaded":s.fullPdfAt||"",
+    "Week 15 presentation":(()=>{const x=WEEK15.days.find(d=>d.id===s.presentationDay);return x?x.label+" ("+CLASS_DATES[x.no-1]+")":""})(),
+    "Completed":s.completedAt||"","Last completed step":(s.progress||{}).lastCompletedStep||0}}
+async function exportXlsx(){
+  if(!window.XLSX){toast("The Excel library is still loading. Try again in a moment.");return}
+  const rows=state.admin.rows.map(r=>flat(r._raw)); if(!rows.length){toast("No records to export yet.");return}
+  const ws=XLSX.utils.json_to_sheet(rows); ws["!cols"]=Object.keys(rows[0]).map(k=>({wch:Math.min(Math.max(k.length,10),30)}));
+  const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,"Students");
+  const buf=XLSX.write(wb,{bookType:"xlsx",type:"array"}); const name=`ways-of-knowing-students-${new Date().toISOString().slice(0,10)}.xlsx`;
+  if(DL){ try{await DL.save({filename:name,data:new Uint8Array(buf)});toast("Excel file saved.")}catch(e){ if(e&&e.code==="declined")return; toast("Download was not possible here. Use Copy CSV instead.") } return }
+  try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([buf]));a.download=name;document.body.appendChild(a);a.click();a.remove()}catch(e){toast("Download was not possible here. Use Copy CSV instead.")} }
+async function copyCsv(){const rows=state.admin.rows.map(r=>flat(r._raw));if(!rows.length){toast("No records yet.");return}
+  const keys=Object.keys(rows[0]);const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;
+  const csv=[keys.map(q).join(","),...rows.map(r=>keys.map(k=>q(r[k])).join(","))].join("\n");
+  try{await navigator.clipboard.writeText(csv);toast("CSV copied. Paste it into a spreadsheet.")}catch(e){toast("Copy was blocked by the browser.")}}
+
+/* =====================================================================
+   BOOT
+   ===================================================================== */
+function route(){ if(location.hash==="#admin"){renderAdmin()} else { $("#adminView").hidden=true; $("#app").style.display=""; render() } }
+window.addEventListener("hashchange",route);
+route();
+(async()=>{
+  const use = async n => { for(let i=0;i<30&&!(window.claude&&window.claude.use);i++) await sleep(100); try{ return window.claude&&window.claude.use ? await window.claude.use(n) : null }catch(e){return null} };
+  const timer=setTimeout(()=>{remoteChecked=true},10000);
+  try{ USER=await use("user"); UID=USER?await USER.id().catch(()=>null):null; DB=await use("db"); DL=await use("downloads");
+    if(DB&&UID){ try{ const snap=await DB.doc("students/"+UID).get(); if(snap.exists)REMOTE=snap.data() }catch(e){} } }
+  finally{ clearTimeout(timer); remoteChecked=true }
+  if(location.hash==="#admin"){ if(state.admin.ok)loadAdmin(); return }
+  if(REMOTE&&state.currentStep===0){ state.resumeMsg="We found a saved journey for you. Enter your code to continue."; state.showResume=true; renderStep0() }
+})();
+}
+</script>
+</body>
+</html>
